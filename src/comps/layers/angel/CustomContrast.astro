@@ -1,0 +1,721 @@
+---
+// CONTRAST: two worlds cut across the middle (y 540). The top half is Sanctum's (near-black, light from above, arches,
+// orbits, sacred geometry); the bottom half the techwear hero's (paper, grid, ink hairlines, one orange). The cut is
+// their horizon. Contrast has its own switches (CT_TOP, CT_BOT, CT_TXT in src/lib/angelComps.ts; the panel shows
+// them while it is open, keys 1 to 4 step through them): each half's decor is one [data-v] group (angel.ts shows
+// the chosen one), each line's type treatment a data-ct-up / data-ct-down rule in contrast.css.
+//   type     |UPLOAD YOUR MIND              |   727's gothic, outlined, standing on the cut, flush with the window's
+//            |              Download My Soul|   left; the hero title's blocky font, filled, its top on the cut, flush right.
+//            Each is sized to leave 20rem free at its open end, then made 20% smaller. Both fitted to those widths
+//            ([data-line], angel.ts), which also hands the effects their ink box (--ink-t, --ink-b). The panel can give
+//            either a size in pixels instead (data-px) and switch both from all caps to capitalised words.
+// The bottom grid is the user's Photoshop pattern at 200% (the hero's); it drifts with the pointer, further than the
+// top half's stars (contrast.css).
+// Stage pixels throughout (1920 x 1080); the bottom half's hero group lays itself out against the window (--vx, --vw,
+// --hh: setView in angel.ts), as the hero does.
+import AngelUnit from "./AngelUnit.astro";
+import Comp from "./Comp.astro";
+import GrainFilm from "../../astro/GrainFilm.astro";
+import { DEFAULT_LOOK, parseLook } from "../../../lib/angelComps";
+import { ellipseArc, seeded, sparkle, UNIT, unitAt, unitLayers } from "./geo";
+import "../../../styles/angel/contrast.css";
+
+// fly: the live home page drops the corner label; Angel.astro puts the camera button there instead.
+interface Props {
+    fly?: boolean;
+}
+const { fly = false } = Astro.props;
+
+// the decor that isn't in the page's opening look starts hidden (angel.ts takes over from there)
+const look = parseLook(DEFAULT_LOOK);
+const off = (ids: string) => !ids.split(" ").some((id) => id === look.top || id === look.bot);
+
+const CUT = 540;
+const EDGE = 10; // each line's distance from the window edge it's aligned to (screen px, measured from its ink)
+const FREE = 310; // the free space at its other end, before the 80% size below (with EDGE, 20rem in all)
+const SIZE = 0.8;
+const NUDGE = 1; // each line set this far over the cut (screen px), so no sliver shows between it and the other half
+const f = (n: number) => n.toFixed(1);
+const TAU = Math.PI * 2;
+
+// ---- top: arch (Sanctum's window, standing on the horizon, the angel inside) ----
+const ARCH = { x: 1360, y: 56, w: 380 };
+const archR = ARCH.w / 2;
+const archPath = (off: number) => {
+    const x0 = ARCH.x - off;
+    const x1 = ARCH.x + ARCH.w + off;
+    const yc = ARCH.y + archR;
+    return `M${x0},${CUT + 40}L${x0},${yc}A${archR + off},${archR + off} 0 0 1 ${x1},${yc}L${x1},${CUT + 40}`;
+};
+const ARCH_ORBIT = { cx: 1550, cy: 330, rx: 340, ry: 74, rot: -14 };
+
+// ---- top: horizon (an eclipse setting on the cut, a dial around it) ----
+const SUN = { x: 1480, y: CUT, r: 300 };
+// live hero: the eclipse that fades in with the camera sits further toward the middle than the archived horizon
+const FLY_SUN = { x: 1180, y: CUT, r: 300 };
+const dialTicksAt = (sun: { x: number; y: number }) =>
+    Array.from({ length: 120 }, (_, i) => {
+        const a = (i / 120) * TAU;
+        const r1 = 350;
+        const r2 = i % 10 === 0 ? 384 : i % 5 === 0 ? 370 : 362;
+        return `M${f(sun.x + r1 * Math.cos(a))},${f(sun.y + r1 * Math.sin(a))}L${f(sun.x + r2 * Math.cos(a))},${f(sun.y + r2 * Math.sin(a))}`;
+    }).join("");
+const dialTicks = dialTicksAt(SUN);
+const flyDialTicks = dialTicksAt(FLY_SUN);
+
+// ---- top: rapture (rays from a light just above the window, motes drifting down through them) ----
+const RAY = { x: 1250, y: -300 };
+const moteRand = seeded(727);
+const motes = Array.from({ length: 46 }, () => {
+    const x = Math.round(moteRand() * 1900);
+    const y = Math.round(moteRand() * 560);
+    const s = moteRand() < 0.2 ? 3 : 1.6;
+    return `${x}px ${y}px 0 ${s / 2}px rgb(220 228 255 / ${(0.25 + moteRand() * 0.5).toFixed(2)})`;
+}).join(",");
+
+// ---- top: nave (a corridor of arches in one-point perspective, light at its end) ----
+const VP = { x: 1480, y: 330 };
+const NAVE = [1, 0.74, 0.55, 0.41, 0.3, 0.22, 0.16, 0.115];
+const naveArch = (s: number) => {
+    const a = 620 * s;
+    const x0 = VP.x - a;
+    const x1 = VP.x + a;
+    const yc = VP.y - 120 * s;
+    const yb = VP.y + 900 * s;
+    return `M${f(x0)},${f(yb)}L${f(x0)},${f(yc)}A${f(a)},${f(a)} 0 0 1 ${f(x1)},${f(yc)}L${f(x1)},${f(yb)}`;
+};
+const naveFloor = (s: number) => `M${f(VP.x - 620 * s)},${f(VP.y + 900 * s)}H${f(VP.x + 620 * s)}`;
+// the lines running back to the vanishing point: through the springing points, the crown, the feet
+const naveRays = [
+    [-620, -120],
+    [620, -120],
+    [0, -740],
+    [-620, 900],
+    [620, 900],
+]
+    .map(([dx, dy]) => `M${f(VP.x + dx * 0.085)},${f(VP.y + dy * 0.085)}L${f(VP.x + dx * 1.6)},${f(VP.y + dy * 1.6)}`)
+    .join("");
+
+// ---- top: rose window (gothic tracery: petals of overlapping circles, spokes, foils) ----
+const ROSE = { x: 1500, y: 270, r: 400 };
+const around = (n: number, rad: number, off = 0) =>
+    Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * TAU + off;
+        return [ROSE.x + rad * Math.cos(a), ROSE.y + rad * Math.sin(a)] as const;
+    });
+const rosePetals = around(12, ROSE.r * 0.6);
+const roseFoils = around(24, ROSE.r * 0.9, TAU / 48);
+const roseHub = around(6, ROSE.r * 0.13);
+const roseSpokes = around(24, 1)
+    .map(([x, y]) => {
+        const dx = x - ROSE.x;
+        const dy = y - ROSE.y;
+        return `M${f(ROSE.x + dx * ROSE.r * 0.24)},${f(ROSE.y + dy * ROSE.r * 0.24)}L${f(ROSE.x + dx * (ROSE.r - 16))},${f(ROSE.y + dy * (ROSE.r - 16))}`;
+    })
+    .join("");
+
+// ---- top: orbit (a planet on its ring, a network on its face, two wide orbits with bodies on them) ----
+const PLANET = { x: 1560, y: 290, r: 200 };
+const ringArc = (rx: number, ry: number, a0: number, a1: number) => ellipseArc(PLANET.x, PLANET.y, rx, ry, a0, a1, -16);
+const plexRand = seeded(1727);
+const plexPts = Array.from({ length: 34 }, () => {
+    const a = plexRand() * TAU;
+    const d = Math.sqrt(plexRand()) * PLANET.r * 0.96;
+    return [PLANET.x + d * Math.cos(a), PLANET.y + d * Math.sin(a)] as const;
+});
+const plexus = plexPts
+    .flatMap(([x, y], i) =>
+        plexPts.slice(i + 1).flatMap(([u, v]) => (Math.hypot(x - u, y - v) < 92 ? [`M${f(x)},${f(y)}L${f(u)},${f(v)}`] : [])),
+    )
+    .join("");
+const onOrbit = (r: number, deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return [PLANET.x + r * Math.cos(a), PLANET.y + r * Math.sin(a)] as const;
+};
+
+// ---- bottom: hero (the hero's inverting boxes and traces, at the hero's percentages of the half) ----
+// left, top, width, height in % of the scene (Hero.astro), laid out in CSS against the window's width and the bottom
+// half's height (--vx, --vw, --hh)
+const inverts = [
+    { b: [0, 49, 22, 45], mark: "cross bl" },
+    { b: [60.5, 10, 23, 42], mark: "chevron bl" },
+    { b: [70, 63, 14, 23], mark: "" },
+    { b: [31, 88, 30, 13], mark: "cross-big tr" },
+];
+
+// ---- bottom: floor (the grid laid flat and run back to the horizon; depth z, a line z away sits 2400/m below it) ----
+const FLOOR = { x: 860, y: CUT };
+const floorRun = Array.from({ length: 97 }, (_, i) => i - 48);
+const floorOrth = (i: number) => `M${FLOOR.x},${FLOOR.y}L${FLOOR.x + 600 * i},${FLOOR.y + 2400}`;
+const floorCross = (m: number) => `M-2600,${f(FLOOR.y + 2400 / m)}H4520`;
+const floorMinor = [
+    floorRun.filter((i) => i % 4 !== 0).map(floorOrth),
+    Array.from({ length: 95 }, (_, i) => i + 2)
+        .filter((m) => m % 4 !== 0)
+        .map(floorCross),
+]
+    .flat()
+    .join("");
+const floorMajor = [
+    floorRun.filter((i) => i % 4 === 0).map(floorOrth),
+    Array.from({ length: 24 }, (_, i) => (i + 1) * 4).map(floorCross),
+]
+    .flat()
+    .join("");
+
+// ---- bottom: bus (ribbon cables: each a stack of strokes, ink then paper, narrower each time, so every bend keeps
+// its twelve parallel lines) ----
+const BUS = [
+    { d: "M -60 600 H 420 L 560 740 H 1200 L 1320 860 H 2000", packet: "is-accent", t: 7 },
+    { d: "M 260 1220 V 960 L 360 860 H 690", packet: "", t: 5 },
+    { d: "M 2000 960 H 1500 L 1420 1040 V 1240", packet: "", t: 6 },
+];
+const RIBBON = [66, 54, 42, 30, 18, 6];
+
+// ---- bottom: stack (four plates in isometric projection, exploded upward) ----
+const STACK = { x: 420, y: 800, s: 260 };
+const LAYERS = [0, 70, 140, 210];
+const iso = (z: number) => `matrix(0.866 0.5 -0.866 0.5 ${STACK.x} ${STACK.y - z})`;
+const isoPt = (x: number, y: number, z: number) => [STACK.x + 0.866 * (x - y), STACK.y + 0.5 * (x + y) - z] as const;
+const stackPosts = [
+    [0, STACK.s],
+    [STACK.s, STACK.s],
+    [STACK.s, 0],
+]
+    .map(([x, y]) => {
+        const [x0, y0] = isoPt(x, y, 0);
+        const [x1, y1] = isoPt(x, y, LAYERS[3]);
+        return `M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}`;
+    })
+    .join("");
+const stackLeads = LAYERS.map((z, i) => {
+    const [x, y] = isoPt(STACK.s, 0, z);
+    const end = x + 180 + i * 70;
+    return { d: `M${f(x + 14)},${f(y)}H${f(end)}`, end, y };
+});
+
+// ---- bottom: slabs (inverting slabs with long 45-degree shadows in dithered dots, ghost frames offset) ----
+const SLABS = [
+    { x: 120, y: 700, w: 340, h: 200, ghost: "" },
+    { x: 600, y: 800, w: 240, h: 320, ghost: "is-accent" },
+    { x: 1180, y: 740, w: 420, h: 150, ghost: "" },
+];
+// the angel's version: the left slab (her box) 50% bigger, the middle one moved right to clear it, then both of the
+// others moved right together by SHIFT (2rem)
+const SHIFT = 32;
+const ANGEL_SLABS = [
+    { ...SLABS[0], w: SLABS[0].w * 1.5, h: SLABS[0].h * 1.5 },
+    { ...SLABS[1], x: 770 + SHIFT },
+    { ...SLABS[2], x: SLABS[2].x + SHIFT },
+];
+const LONG = 220;
+const longShadow = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) =>
+    `${x + w},${y} ${x + w + LONG},${y + LONG} ${x + w + LONG},${y + h + LONG} ${x + LONG},${y + h + LONG} ${x},${y + h}`;
+
+// the angel's head behind the left slab, which takes the place of her Difference box: she is sized so that box is as wide as
+// the slab and centred on it (the slab is a little taller). Her neck ends at the
+// slab's bottom edge. Her glitched face goes back on top, as in the PSD.
+const slabAngel = (() => {
+    const { x, y, w, h } = ANGEL_SLABS[0];
+    const width = (w * UNIT.w) / 462;
+    const at = unitLayers(0, 0, width);
+    const dx = x - at.box.x;
+    const dy = y + h / 2 - (at.box.y + at.box.h / 2);
+    const place = (b: { x: number; y: number; w: number; h: number }) => `left:${f(b.x + dx)}px;top:${f(b.y + dy)}px;width:${f(b.w)}px;`;
+    const below = at.photo.y + dy + at.photo.h - (y + h);
+    return { photo: `${place(at.photo)}clip-path:inset(0 0 ${f(below)}px 0);`, face: `${place(at.face)}height:${f(at.face.h)}px;` };
+})();
+
+const nodes = (x: number, y: number, w: number, h: number, s = 7) =>
+    [
+        [x, y],
+        [x + w, y],
+        [x, y + h],
+        [x + w, y + h],
+    ]
+        .map(([cx, cy]) => `M${cx - s / 2},${cy - s / 2}h${s}v${s}h${-s}z`)
+        .join("");
+
+// ---- top: the constellation over the rapture sky: Virgo, the winged maiden, from its stars' real positions
+// (right ascension and declination in degrees, magnitude: lower is brighter) ----
+const VIRGO = { x: 1612, y: 212, scale: 10.5, ra: 199.7, dec: -0.1 }; // where that point of the sky goes, px per degree
+const VIRGO_STARS: Record<string, [number, number, number]> = {
+    spica: [201.3, -11.16, 1], // the ear of wheat in her hand
+    kappa: [213.2, -10.27, 4.2],
+    iota: [214, -6, 4.1],
+    mu: [220.8, -5.66, 3.9],
+    zeta: [203.7, -0.6, 3.4],
+    tau: [210.4, 1.54, 4.2],
+    v109: [221.6, 1.89, 3.7],
+    delta: [193.9, 3.4, 3.4],
+    epsilon: [195.5, 10.96, 2.8],
+    gamma: [190.4, -1.45, 2.7],
+    eta: [185, -0.67, 3.9],
+    beta: [177.7, 1.76, 3.6],
+};
+const VIRGO_LINES = ["beta eta gamma spica kappa iota mu", "spica zeta tau v109", "zeta delta epsilon", "delta gamma"];
+// east is to the left, as you see it looking up
+const virgoAt = (id: string) => [VIRGO.x - (VIRGO_STARS[id][0] - VIRGO.ra) * VIRGO.scale, VIRGO.y - (VIRGO_STARS[id][1] - VIRGO.dec) * VIRGO.scale];
+// the lines stop short of the stars, as on a star chart
+const virgoLines = VIRGO_LINES.flatMap((line) => {
+    const ids = line.split(" ");
+    return ids.slice(1).map((id, i) => {
+        const [[x0, y0], [x1, y1]] = [virgoAt(ids[i]), virgoAt(id)];
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        const gap = (star: string) => (star === "spica" ? 17 : 8) / len;
+        const at = (t: number) => `${(x0 + (x1 - x0) * t).toFixed(1)},${(y0 + (y1 - y0) * t).toFixed(1)}`;
+        return `M${at(gap(ids[i]))}L${at(1 - gap(id))}`;
+    });
+}).join("");
+
+// ---- the lower half's border: a thin line with cut corners, heavy only where it bends. Drawn from the window's edges in
+// stage pixels (contrast.css scales it): y runs up from the bottom as negative numbers. ----
+// One side (the other is its mirror image), x from the window's edge. The line comes down from the cut at x 48, steps
+// out, cuts the corner and runs along the bottom until the middle piece takes over.
+const EDGE_SIDE = {
+    line: "M48,-3000V-380L28,-360V-136L124,-40H3000",
+    heavy: "M120,-40H236", // the line's thick stretch after the corner
+    solid: "M28,-360L48,-380V-262L28,-242Z" + "M-20,-84H0L14,-70V-62L62,-14H70L84,0H-20Z", // the tab at the step; the window's corner
+    fine: "M24,-102L98,-28M68,-138L138,-68", // the diagonals either side of the cut corner
+    nodes: [[98, -28], [68, -138], [138, -68]],
+};
+// The middle of the bottom, x from its centre: the line steps up over a slab on the window's edge, split by a slit.
+const EDGE_MID = {
+    line: "M-210,-40L-182,-68H182L210,-40",
+    heavy: "M-400,-40H-210L-182,-68H-132M400,-40H210L182,-68H132",
+    // an obtuse triangle inside each of the bends' wide angles, a gap away from the line
+    wedges: "M-254,-50H-214L-186,-78ZM-138,-58H-178L-206,-30Z" + "M254,-50H214L186,-78ZM138,-58H178L206,-30Z",
+    solid: "M-170,0L-152,-18H-8L-26,0Z" + "M-12,0L6,-18H152L170,0Z",
+    cells: Array.from({ length: 11 }, (_, i) => i), // a row of cells between the two, fading to the right
+};
+---
+
+<Comp id="contrast">
+    <!-- shared paint for the groups below (outside them: a pattern inside a hidden group stops painting) -->
+    <svg class="ct-defs" aria-hidden="true">
+        <pattern id="ct-dither" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6"></circle></pattern>
+        <pattern id="ct-iso-dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="2.6"></circle></pattern>
+        <pattern id="ct-iso-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M 26 0 H 0 V 26"></path></pattern>
+        <linearGradient id="ct-fade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="0.85" stop-color="#000"></stop></linearGradient>
+        <mask id="ct-fade-mask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#ct-fade)"></rect></mask>
+        <!-- slow horizontal ripples, for reflections -->
+        <filter id="ct-ripple" x="-5%" y="-20%" width="110%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.003 0.06" numOctaves="1" seed="7"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" scale="12" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+    </svg>
+
+    <!-- ================= top: Sanctum's world ================= -->
+    <div class="ct-high">
+        <GrainFilm class="ct-grain" />
+        <div class="ct-frame">
+            <!-- plain: the light from above and the faint stars -->
+            <div class="ct-v" data-v="top-plain" hidden={off("top-plain")}>
+                <div class="ct-glow ct-par in-fade" style="--k:9px"></div>
+                <svg class="ag-svg ct-par in-fade" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:16px;--d:0.2s">
+                    <path class="ct-star" d={sparkle(300, 330, 420, 0.1)}></path>
+                </svg>
+                <svg class="ag-svg ct-par in-fade" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:12px;--d:0.2s">
+                    <path class="ct-star" d={sparkle(1650, 800, 330, 0.1)}></path>
+                </svg>
+                <svg class="ag-svg ct-par in-fade" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:7px;--d:0.3s">
+                    <path class="ct-star" d={sparkle(1690, 170, 150, 0.1)}></path>
+                </svg>
+            </div>
+
+            <!-- arch: Sanctum's window standing on the horizon, the angel in it, an orbit through it -->
+            <div class="ct-v" data-v="top-arch" hidden={off("top-arch")}>
+                <div class="ct-arch-glow ct-par in-fade" style="--k:6px"></div>
+                <svg class="ag-svg ct-par in-fade" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:14px;--d:0.2s">
+                    <path class="ct-star" d={sparkle(380, 250, 360, 0.1)}></path>
+                </svg>
+                <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                    <path class="ct-orbit in-draw" d={ellipseArc(ARCH_ORBIT.cx, ARCH_ORBIT.cy, ARCH_ORBIT.rx, ARCH_ORBIT.ry, 180, 360, ARCH_ORBIT.rot)} pathLength="1" style="--d:0.8s"></path>
+                </svg>
+                <div class="ct-arch in-scale" style={`left:${ARCH.x}px;top:${ARCH.y}px;width:${ARCH.w}px;height:${CUT - ARCH.y + 40}px;--from:0.985;--d:0.2s`}>
+                    <AngelUnit class="ct-arch-angel" style={unitAt(ARCH.w / 2, 230, 560)} />
+                </div>
+                <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                    <path class="ct-hair in-draw" d={archPath(0)} pathLength="1" style="--d:0.3s"></path>
+                    <path class="ct-hair is-faint in-draw" d={archPath(14)} pathLength="1" style="--d:0.4s"></path>
+                    <path class="ct-hair is-faint in-draw" d={archPath(46)} pathLength="1" style="--d:0.5s"></path>
+                    <path class="ct-ink in-fade" d={sparkle(ARCH.x - 46, ARCH.y + archR, 13) + sparkle(ARCH.x + ARCH.w + 46, ARCH.y + archR, 13) + sparkle(ARCH.x + archR, ARCH.y - 46, 20)} style="--d:0.9s"></path>
+                    <path class="ct-orbit in-draw" d={ellipseArc(ARCH_ORBIT.cx, ARCH_ORBIT.cy, ARCH_ORBIT.rx, ARCH_ORBIT.ry, 0, 180, ARCH_ORBIT.rot)} pathLength="1" style="--d:0.8s"></path>
+                    <path class="ct-comet" d={ellipseArc(ARCH_ORBIT.cx, ARCH_ORBIT.cy, ARCH_ORBIT.rx, ARCH_ORBIT.ry, 0, 180, ARCH_ORBIT.rot)} pathLength="100"></path>
+                </svg>
+                <div class="ct-pool in-fade" style={`left:${ARCH.x + archR - 560}px;--d:0.6s`}></div>
+            </div>
+
+            {/* live hero: the horizon stays off until the camera flies, then fades in with the move */}
+            {fly && (
+                <div class="ct-fly-horizon" aria-hidden="true">
+                    <div class="ct-corona" style={`left:${FLY_SUN.x - 900}px;top:${FLY_SUN.y - 900}px`}></div>
+                    <div class="ct-sunrays" style={`left:${FLY_SUN.x - 1100}px;top:${FLY_SUN.y - 1100}px`}></div>
+                    <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                        <g class="ct-dial" style={`transform-origin:${FLY_SUN.x}px ${FLY_SUN.y}px`}>
+                            <circle class="ct-hair" cx={FLY_SUN.x} cy={FLY_SUN.y} r="350"></circle>
+                            <circle class="ct-hair is-faint" cx={FLY_SUN.x} cy={FLY_SUN.y} r="362"></circle>
+                            <path class="ct-hair" d={flyDialTicks}></path>
+                        </g>
+                        <circle class="ct-hair is-dashed" cx={FLY_SUN.x} cy={FLY_SUN.y} r="470"></circle>
+                        <circle class="ct-hair is-faint" cx={FLY_SUN.x} cy={FLY_SUN.y} r="640"></circle>
+                        <g class="ct-moon" style={`transform-origin:${FLY_SUN.x}px ${FLY_SUN.y}px`}>
+                            <circle class="ct-ink" cx={FLY_SUN.x - 470} cy={FLY_SUN.y} r="6"></circle>
+                        </g>
+                    </svg>
+                    <div class="ct-sun" style={`left:${FLY_SUN.x - FLY_SUN.r}px;top:${FLY_SUN.y - FLY_SUN.r}px;width:${FLY_SUN.r * 2}px;height:${FLY_SUN.r * 2}px`}></div>
+                    <div class="ct-flare" style={`left:${FLY_SUN.x - 760}px;top:${FLY_SUN.y - 3}px`}></div>
+                </div>
+            )}
+
+            <!-- horizon: an eclipse setting on the cut, its corona and rays, a dial and a wide orbit around it -->
+            <div class="ct-v" data-v="top-horizon" hidden={off("top-horizon")}>
+                <div class="ct-corona in-fade" style={`left:${SUN.x - 900}px;top:${SUN.y - 900}px`}></div>
+                <div class="ct-sunrays in-fade" style={`left:${SUN.x - 1100}px;top:${SUN.y - 1100}px;--d:0.4s`}></div>
+                <svg class="ag-svg ct-par in-fade" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:18px;--d:0.2s">
+                    <path class="ct-star" d={sparkle(420, 200, 300, 0.1)}></path>
+                </svg>
+                <svg class="ag-svg ct-par" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:5px">
+                    <g class="ct-dial in-fade" style={`--d:0.5s;transform-origin:${SUN.x}px ${SUN.y}px`}>
+                        <circle class="ct-hair" cx={SUN.x} cy={SUN.y} r="350"></circle>
+                        <circle class="ct-hair is-faint" cx={SUN.x} cy={SUN.y} r="362"></circle>
+                        <path class="ct-hair" d={dialTicks}></path>
+                    </g>
+                    <circle class="ct-hair is-dashed in-fade" cx={SUN.x} cy={SUN.y} r="470" style="--d:0.7s"></circle>
+                    <circle class="ct-hair is-faint in-draw" cx={SUN.x} cy={SUN.y} r="640" pathLength="1" style="--d:0.6s"></circle>
+                    <g class="ct-moon" style={`transform-origin:${SUN.x}px ${SUN.y}px`}>
+                        <circle class="ct-ink" cx={SUN.x - 470} cy={SUN.y} r="6"></circle>
+                    </g>
+                </svg>
+                <div class="ct-sun in-scale" style={`left:${SUN.x - SUN.r}px;top:${SUN.y - SUN.r}px;width:${SUN.r * 2}px;height:${SUN.r * 2}px;--from:0.96;--d:0.2s`}></div>
+                <div class="ct-flare in-fade" style={`left:${SUN.x - 760}px;top:${SUN.y - 3}px;--d:1s`}></div>
+            </div>
+
+            <!-- rapture: rays from a light just above the window, two sets turning slowly against each other -->
+            <div class="ct-v" data-v="top-rapture top-planet" hidden={off("top-rapture top-planet")}>
+                <div class="ct-rays is-a in-fade" style={`left:${RAY.x - 1800}px;top:${RAY.y - 1800}px`}></div>
+                <div class="ct-rays is-b in-fade" style={`left:${RAY.x - 1800}px;top:${RAY.y - 1800}px;--d:0.3s`}></div>
+                <div class="ct-source in-fade" style={`left:${RAY.x - 700}px;top:${RAY.y - 700}px`}></div>
+                <svg class="ag-svg ct-par in-fade" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:12px;--d:0.4s">
+                    <path class="ct-star" d={sparkle(300, 330, 420, 0.1)}></path>
+                    <path class="ct-ink is-soft" d={sparkle(RAY.x, 96, 18) + sparkle(RAY.x - 260, 200, 8) + sparkle(RAY.x + 300, 150, 10)}></path>
+                </svg>
+                <div class="ct-motes" style={`box-shadow:${motes}`}></div>
+            </div>
+            <!-- and Virgo, faint, at the top right of it -->
+            <div class="ct-v" data-v="top-rapture" hidden={off("top-rapture")}>
+                <svg class="ag-svg ct-virgo ct-par" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:9px">
+                    <path class="ct-virgo-lines in-draw" d={virgoLines} pathLength="1" style="--d:1s"></path>
+                    <g class="in-fade" style="--d:0.8s">
+                        {
+                            Object.entries(VIRGO_STARS).map(([id, [, , mag]]) => {
+                                const [x, y] = virgoAt(id);
+                                return id === "spica" ? <path d={sparkle(x, y, 11)} /> : <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={(4.4 - mag * 0.65).toFixed(2)} />;
+                            })
+                        }
+                    </g>
+                </svg>
+            </div>
+
+            <!-- nave: arches running back to a vanishing point, the light at the end -->
+            <div class="ct-v" data-v="top-nave" hidden={off("top-nave")}>
+                <div class="ct-nave-light in-fade" style={`left:${VP.x - 700}px;top:${VP.y - 700}px`}></div>
+                <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                    <path class="ct-hair is-faint in-draw" d={naveRays} pathLength="1" style="--d:0.2s"></path>
+                    <path class="ct-door in-fade" d={naveArch(0.085) + "Z"} style="--d:0.6s"></path>
+                    {
+                        NAVE.map((s, i) => (
+                            <g class="ct-par" style={`--k:${(3 + 22 * s).toFixed(1)}px;--o:${(0.16 + 0.5 * s).toFixed(2)}`}>
+                                <path class="ct-rib in-draw" d={naveArch(s) + naveArch(s * 0.965)} pathLength="1" style={`--d:${(0.15 + (NAVE.length - i) * 0.08).toFixed(2)}s`} />
+                                {VP.y + 900 * s < CUT && <path class="ct-rib" d={naveFloor(s)} />}
+                            </g>
+                        ))
+                    }
+                    <path class="ct-ink in-fade" d={sparkle(VP.x, VP.y - 66, 9)} style="--d:1.2s"></path>
+                </svg>
+            </div>
+
+            <!-- rose: a gothic rose window, its glass lit from behind, turning very slowly -->
+            <div class="ct-v" data-v="top-rose" hidden={off("top-rose")}>
+                <div class="ct-glass in-fade" style={`left:${ROSE.x - ROSE.r}px;top:${ROSE.y - ROSE.r}px;width:${ROSE.r * 2}px;height:${ROSE.r * 2}px`}></div>
+                {
+                    ["is-bloom", "is-sharp"].map((k) => (
+                        <svg class={`ag-svg ct-rose ${k} in-fade`} viewBox="0 0 1920 1080" aria-hidden="true" style={`transform-origin:${ROSE.x}px ${ROSE.y}px;--d:0.3s`}>
+                            <circle cx={ROSE.x} cy={ROSE.y} r={ROSE.r} />
+                            <circle cx={ROSE.x} cy={ROSE.y} r={ROSE.r - 16} />
+                            <circle cx={ROSE.x} cy={ROSE.y} r={ROSE.r * 0.24} />
+                            {rosePetals.map(([x, y]) => (
+                                <circle cx={f(x)} cy={f(y)} r={f(ROSE.r * 0.3)} />
+                            ))}
+                            {roseFoils.map(([x, y]) => (
+                                <circle cx={f(x)} cy={f(y)} r={f(ROSE.r * 0.055)} />
+                            ))}
+                            {roseHub.map(([x, y]) => (
+                                <circle cx={f(x)} cy={f(y)} r={f(ROSE.r * 0.1)} />
+                            ))}
+                            <path d={roseSpokes} />
+                        </svg>
+                    ))
+                }
+                <svg class="ag-svg ct-par in-fade" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:14px;--d:0.5s">
+                    <path class="ct-star" d={sparkle(360, 260, 380, 0.1)}></path>
+                </svg>
+            </div>
+
+            <!-- orbit: two wide orbits with bodies on them, around the planet below -->
+            <div class="ct-v" data-v="top-orbit" hidden={off("top-orbit")}>
+                <div class="ct-planet-glow in-fade" style={`left:${PLANET.x - 700}px;top:${PLANET.y - 700}px`}></div>
+                <svg class="ag-svg ct-par" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:5px">
+                    <g class="ct-orbits in-fade" style={`transform-origin:${PLANET.x}px ${PLANET.y}px;--d:0.4s`}>
+                        <circle class="ct-hair is-faint" cx={PLANET.x} cy={PLANET.y} r="470"></circle>
+                        <circle class="ct-hair is-faint" cx={PLANET.x} cy={PLANET.y} r="620"></circle>
+                        <circle class="ct-ink" cx={f(onOrbit(470, 196)[0])} cy={f(onOrbit(470, 196)[1])} r="11"></circle>
+                        <circle class="ct-ink" cx={f(onOrbit(620, 158)[0])} cy={f(onOrbit(620, 158)[1])} r="6"></circle>
+                        <circle class="ct-ink" cx={f(onOrbit(470, 292)[0])} cy={f(onOrbit(470, 292)[1])} r="5"></circle>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- the planet: a network on its face, its ring passing behind and in front; in orbit, and lit by rapture's rays -->
+            <div class="ct-v" data-v="top-orbit top-planet" hidden={off("top-orbit top-planet")}>
+                <svg class="ag-svg ct-par" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:10px">
+                    <path class="ct-ring is-wide in-draw" d={ringArc(380, 78, 180, 360)} pathLength="1" style="--d:0.5s"></path>
+                    <path class="ct-ring in-draw" d={ringArc(352, 71, 180, 360)} pathLength="1" style="--d:0.55s"></path>
+                </svg>
+                <div class="ct-planet ct-par in-scale" style={`left:${PLANET.x - PLANET.r}px;top:${PLANET.y - PLANET.r}px;width:${PLANET.r * 2}px;height:${PLANET.r * 2}px;--k:10px;--from:0.97;--d:0.2s`}></div>
+                <svg class="ag-svg ct-par" viewBox="0 0 1920 1080" aria-hidden="true" style="--k:10px">
+                    <path class="ct-plexus in-fade" d={plexus} style="--d:0.8s"></path>
+                    <path class="ct-ring is-wide in-draw" d={ringArc(380, 78, 0, 180)} pathLength="1" style="--d:0.5s"></path>
+                    <path class="ct-ring in-draw" d={ringArc(352, 71, 0, 180)} pathLength="1" style="--d:0.55s"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= bottom: the techwear hero's world ================= -->
+    <div class="ct-low">
+        <div class="ct-frame">
+            <!-- floor: the grid laid flat and run back to the horizon; two monoliths on it -->
+            <div class="ct-v" data-v="bot-floor" hidden={off("bot-floor")}>
+                <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                    <g class="ct-floor in-fade" style={`transform-origin:${FLOOR.x}px ${FLOOR.y}px`}>
+                        <path class="ct-floor-minor" d={floorMinor}></path>
+                        <path class="ct-floor-major" d={floorMajor}></path>
+                    </g>
+                    <polygon class="ct-dither in-fade" points="470,846 640,846 560,1010 360,1010" style="--d:0.6s"></polygon>
+                    <polygon class="ct-dither in-fade" points="150,760 202,760 180,810 120,810" style="--d:0.7s"></polygon>
+                </svg>
+                <div class="ct-haze"></div>
+                <div class="ct-mono in-wipe" style="left:470px;top:604px;width:170px;height:242px;--d:0.5s"><i></i></div>
+                <div class="ct-mono in-wipe" style="left:150px;top:686px;width:52px;height:74px;--d:0.6s"><i style="inset:5px"></i></div>
+            </div>
+
+            <!-- bus: ribbon cables bending at 45 degrees, lifted off the paper, data running along them -->
+            <div class="ct-v" data-v="bot-bus" hidden={off("bot-bus")}>
+                <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                    <g class="ct-bus in-fade" style="--d:0.2s">
+                        {
+                            BUS.map((b) => (
+                                <g class="ct-ribbon">
+                                    {RIBBON.map((w) => (
+                                        <>
+                                            <path class="ct-wire" d={b.d} stroke-width={w} />
+                                            <path class="ct-wire is-gap" d={b.d} stroke-width={w - 2.8} />
+                                        </>
+                                    ))}
+                                    <path class={`ct-packet ${b.packet}`} d={b.d} pathLength="1" style={`--t:${b.t}s`} />
+                                </g>
+                            ))
+                        }
+                    </g>
+                    <g class="ct-blocks in-fade" style="--d:0.5s">
+                        <rect class="ct-block" x="690" y="818" width="104" height="84"></rect>
+                        <path class="ct-pins" d={Array.from({ length: 10 }, (_, i) => `M${704 + i * 8.4},830v60`).join("")}></path>
+                        <rect class="ct-block" x="968" y="700" width="24" height="80"></rect>
+                        <rect class="ct-block" x="1380" y="1050" width="80" height="22"></rect>
+                        <path class="ct-node" d={nodes(690, 818, 104, 84)}></path>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- scope: a magnifier over the paper (the grid inside it at twice the size), a reticle round it -->
+            <div class="ct-v" data-v="bot-scope" hidden={off("bot-scope")}>
+                <div class="ct-lens-shadow in-fade" style="--d:0.3s"></div>
+                <div class="ct-lens in-scale" style="--from:0.96;--d:0.2s"></div>
+                <svg class="ct-reticle in-fade" viewBox="-260 -260 520 520" aria-hidden="true" style="--d:0.4s">
+                    <circle class="ct-line" r="224"></circle>
+                    <circle class="ct-line is-faint" r="240"></circle>
+                    <path class="ct-line" d={Array.from({ length: 72 }, (_, i) => {
+                        const a = (i / 72) * TAU;
+                        const r2 = i % 6 === 0 ? 252 : 232;
+                        return `M${f(224 * Math.cos(a))},${f(224 * Math.sin(a))}L${f(r2 * Math.cos(a))},${f(r2 * Math.sin(a))}`;
+                    }).join("")}></path>
+                    <path class="ct-line" d="M -200 0 H -26 M 26 0 H 200 M 0 -200 V -26 M 0 26 V 200"></path>
+                    <path class="ct-warn" d="M 0 -262 l 9 -15 h -18 z"></path>
+                </svg>
+                <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                    <path class="ct-line in-draw" d="M 700 680 L 760 620 H 1060" pathLength="1" style="--d:0.8s"></path>
+                    <circle class="ct-dot" cx="1060" cy="620" r="5"></circle>
+                </svg>
+            </div>
+
+            <!-- stack: four plates in isometric projection, exploded upward, each with a soft shadow -->
+            <div class="ct-v" data-v="bot-stack" hidden={off("bot-stack")}>
+                <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                    <path class="ct-stack-shadow in-fade" d={`M${isoPt(0, 0, -30).join(",")}L${isoPt(STACK.s, 0, -30).join(",")}L${isoPt(STACK.s, STACK.s, -30).join(",")}L${isoPt(0, STACK.s, -30).join(",")}Z`} style="--d:0.2s"></path>
+                    <path class="ct-line is-dashed in-fade" d={stackPosts} style="--d:0.6s"></path>
+                    {
+                        LAYERS.map((z, i) => (
+                            <g class={`ct-plate is-${i} in-rise`} transform={iso(z)} style={`--d:${(0.2 + i * 0.12).toFixed(2)}s;--rise:${10 + i * 6}px`}>
+                                <rect class="ct-plate-face" width={STACK.s} height={STACK.s} />
+                                {i === 0 && <rect class="ct-plate-fill" width={STACK.s} height={STACK.s} fill="url(#ct-iso-grid)" />}
+                                {i === 1 && <rect class="ct-plate-fill" width={STACK.s} height={STACK.s} fill="url(#ct-iso-dots)" />}
+                                {i === 2 && <rect class="ct-plate-inner" x="18" y="18" width={STACK.s - 36} height={STACK.s - 36} />}
+                                {i === 3 && <path class="ct-node is-accent" d={nodes(0, 0, STACK.s, STACK.s, 9)} />}
+                            </g>
+                        ))
+                    }
+                    {
+                        stackLeads.map((l, i) => (
+                            <>
+                                <path class="ct-line in-draw" d={l.d} pathLength="1" style={`--d:${(0.8 + i * 0.1).toFixed(2)}s`} />
+                                <circle class="ct-dot" cx={f(l.end)} cy={f(l.y)} r="5" />
+                            </>
+                        ))
+                    }
+                </svg>
+            </div>
+
+            <!-- the blocky line, under the boxes so they invert it like the hero's title -->
+            <div class="ct-down in-fade" data-line data-text="Download My Soul" data-l={FREE} data-r={EDGE} data-size={SIZE} data-align="right" data-y={CUT} data-dy={-NUDGE} data-anchor="top" data-sy="1.25" data-ls="0.05" style="--d:0.35s">
+                Download My Soul
+            </div>
+
+            <!-- hero: the hero's traces and inverting boxes -->
+            <div class="ct-v" data-v="bot-hero" hidden={off("bot-hero")}>
+                <svg class="ct-traces" viewBox="0 0 1600 600" aria-hidden="true">
+                    <g class="ct-trace-lines">
+                        <path class="in-draw" d="M 120 20 H 820 L 880 80 H 1640" pathLength="1" />
+                        <path class="in-draw" d="M -60 300 H 300 L 320 320 H 620 L 720 220 H 1640" pathLength="1" style="--d:0.15s" />
+                        <path class="in-draw" d="M 460 330 V 400 L 520 460 H 700" pathLength="1" style="--d:0.25s" />
+                        <path class="in-draw" d="M 160 520 H 960 L 1040 590 H 1640" pathLength="1" style="--d:0.3s" />
+                        <path class="in-draw" d="M 1260 -80 V 160 L 1330 230 V 460" pathLength="1" style="--d:0.45s" />
+                    </g>
+                    <g class="ct-trace-bold">
+                        <path d="M 400 20 H 500" />
+                        <path d="M 820 220 H 900" />
+                        <path d="M 1260 60 V 110" />
+                    </g>
+                    <g class="ct-dots">
+                        <circle cx="120" cy="20" r="5" /><circle cx="1640" cy="80" r="5" /><circle cx="-60" cy="300" r="5" />
+                        <circle cx="1330" cy="220" r="5" /><circle cx="700" cy="460" r="5" /><circle cx="160" cy="520" r="5" />
+                        <circle cx="1640" cy="590" r="5" /><circle cx="1330" cy="460" r="5" />
+                    </g>
+                    <path class="ct-chev" d="M 980 420 l 14 10 l -14 10 M 1002 420 l 14 10 l -14 10" />
+                    <path class="ct-warn" d="M 880 62 l 16 28 h -32 z" />
+                    <g class="ct-codes">
+                        <text x="920" y="70">00.24</text>
+                        <text x="740" y="210">SYS/ID_01</text>
+                        <text x="716" y="450">A07</text>
+                        <text x="1060" y="580">00.19.90_</text>
+                        <text x="1346" y="450">B42;</text>
+                    </g>
+                </svg>
+                {
+                    inverts.map((b, i) => (
+                        <div class="ct-invert in-wipe" style={`--l:${b.b[0] / 100};--t:${b.b[1] / 100};--w:${b.b[2] / 100};--h:${b.b[3] / 100};--d:${0.5 + i * 0.1}s`}>
+                            {b.mark.startsWith("chevron") ? (
+                                <svg class={`ct-mark is-chevron ${b.mark.split(" ")[1]}`} viewBox="0 0 37 20">
+                                    <path d="M 15 0 l -14 10 l 14 10 M 37 0 l -14 10 l 14 10" />
+                                </svg>
+                            ) : b.mark ? (
+                                <span class={`ct-mark is-${b.mark.split(" ")[0]} ${b.mark.split(" ")[1]}`} />
+                            ) : null}
+                        </div>
+                    ))
+                }
+            </div>
+
+            <!-- slabs: inverting slabs throwing long 45-degree shadows in dithered dots, ghost frames offset. The second
+                 version stands the angel's head behind the left slab: it inverts her and the paper, her glitched face on top -->
+            {
+                [{ slabs: SLABS, angel: false }, { slabs: ANGEL_SLABS, angel: true }].map(({ slabs, angel }) => (
+                    <div class="ct-v" data-v={angel ? "bot-angel" : "bot-slabs"} hidden={off(angel ? "bot-angel" : "bot-slabs")}>
+                        <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                            {slabs.map((s, i) => <polygon class="ct-long in-fade" points={longShadow(s)} mask="url(#ct-fade-mask)" style={`--d:${(0.4 + i * 0.1).toFixed(2)}s`} />)}
+                        </svg>
+                        {angel && <AngelUnit head plain class="in-fade" style={`${slabAngel.photo}--d:0.2s`} />}
+                        <svg class="ag-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+                            {slabs.map((s, i) => (
+                                <>
+                                    <rect class={`ct-ghost-frame ${s.ghost} in-fade`} x={s.x - 18} y={s.y - 18} width={s.w} height={s.h} style={`--d:${(0.7 + i * 0.1).toFixed(2)}s`} />
+                                    <path class={`ct-node ${s.ghost} in-fade`} d={nodes(s.x - 18, s.y - 18, s.w, s.h)} style={`--d:${(0.7 + i * 0.1).toFixed(2)}s`} />
+                                </>
+                            ))}
+                        </svg>
+                        {slabs.map((s, i) => <div class:list={["ct-slab in-wipe", angel && i === 0 && "is-angel"]} style={`left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;--d:${(0.2 + i * 0.12).toFixed(2)}s`} />)}
+                        {angel && <img class="ag-unit-face in-fade" src="/images/angel/face-distort-2x.webp" width="500" height="644" alt="" draggable="false" style={`${slabAngel.face}--d:0.4s`} />}
+                    </div>
+                ))
+            }
+        </div>
+    </div>
+
+    <!-- the blocky line again, outside the bottom half (whose clip would hide it), for effects that carry it up into
+         the dark half (its reflection) -->
+    <div class="ct-ghost" data-line data-text="Download My Soul" data-l={FREE} data-r={EDGE} data-size={SIZE} data-align="right" data-y={CUT} data-dy={-NUDGE} data-anchor="top" data-sy="1.25" data-ls="0.05">
+        Download My Soul
+    </div>
+
+    <!-- the gothic line standing on the cut -->
+    <div class="ct-up in-rise" data-line data-text="Upload Your Mind" data-l={EDGE} data-r={FREE} data-size={SIZE} data-y={CUT} data-dy={NUDGE} data-anchor="base" style="--d:0.2s;--rise:14px">
+        Upload Your Mind
+    </div>
+
+    <!-- frosted glass across the cut (the "frost" type switch), over both lines -->
+    <div class="ct-frost in-fade" style="--d:0.5s"><i></i></div>
+
+    <!-- one giant word in the middle of the page, the cut halving its letters -->
+    <div class="ct-sanctum in-wipe" data-centre={`960,${CUT}`} data-w="1619" style="--d:0.3s">Sanctum</div>
+    <!-- two small words: one tucked in beside the top of the S, over the A and N (the headline-font switch changes it),
+         one over its feet at the other end -->
+    <div class="ct-aside is-top ag-h in-rise" data-centre="465,390" data-w="370" data-h="51.5" style="--d:0.9s">Contrast</div>
+    <div class="ct-aside is-bottom in-rise" data-corner="1705,600" data-w="400" data-text="of Mind" style="--d:1.1s">of Mind</div>
+
+    <!-- the border along the window's edges: Sanctum's hairline and sparkles round the dark half, an angular
+         interface frame round the paper. They meet at the cut, where half a sparkle stands on the lower one's foot -->
+    <div slot="over" class="ct-edge">
+        {!fly && <p class="ct-edge-label in-fade" style="--d:0.8s">[ Layer 01 ] Contrast_</p>}
+        <svg class="ct-edge-line in-fade" style="--d:0.4s"><rect></rect></svg>
+        {fly && <svg class="ct-edge-line is-mirror" aria-hidden="true"><rect></rect></svg>}
+        {fly && <i class="ct-edge-drop is-l" aria-hidden="true"></i>}
+        {fly && <i class="ct-edge-drop is-r" aria-hidden="true"></i>}
+        {
+            ["is-tl", "is-tr", "is-top", "is-ml", "is-mr", "is-l", "is-r", "is-l is-low", "is-r is-low", ...(fly ? ["is-bl", "is-br", "is-bot"] : [])].map((at) => (
+                <svg class={`ct-edge-star ${at} in-fade`} viewBox="-22 -22 44 44" style="--d:0.4s">
+                    <path d={sparkle(0, 0, 22)} />
+                </svg>
+            ))
+        }
+        {
+            ["is-l", "is-r"].map((side) => (
+                <div class={`ct-edge-low ${side} in-fade`} style="--d:0.4s">
+                    <svg viewBox="0 -3000 3000 3000">
+                        <path class="is-line" d={EDGE_SIDE.line} />
+                        <path class="is-fine" d={EDGE_SIDE.fine} />
+                        <path class="is-heavy" d={EDGE_SIDE.heavy} />
+                        <path d={EDGE_SIDE.solid} />
+                        {EDGE_SIDE.nodes.map(([x, y]) => <circle cx={x} cy={y} r="4.5" />)}
+                    </svg>
+                </div>
+            ))
+        }
+        <svg class="ct-edge-mid in-fade" viewBox="-400 -100 800 100" style="--d:0.4s">
+            <path class="is-line" d={EDGE_MID.line}></path>
+            <path class="is-heavy" d={EDGE_MID.heavy}></path>
+            <path d={EDGE_MID.solid}></path>
+            <path d={EDGE_MID.wedges}></path>
+            {EDGE_MID.cells.map((i) => <rect x={-104 + i * 19} y="-50" width="13" height="9" opacity={(1 - i * 0.085).toFixed(2)} />)}
+        </svg>
+    </div>
+</Comp>

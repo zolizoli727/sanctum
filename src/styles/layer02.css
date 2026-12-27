@@ -1,0 +1,897 @@
+/* Layer 02 (the second page): the "Icarus" artwork, built from separate pieces instead of one flat image so that
+   parts of it can be animated. Markup: src/comps/layers/Layer02.astro. Positions: src/lib/layer02Layout.ts.
+   The pieces come from the Photoshop file (icarus wip.psd); the colour treatment is already baked into the flowers
+   and the figure, and the background gradient is plain CSS. */
+
+@font-face {
+    font-family: "PirataOne-Regular";
+    src: url("/fonts/PirataOne-Regular.woff2") format("woff2");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dreamera-Regular";
+    src: url("/fonts/Dreamera-Regular.woff2") format("woff2");
+    font-display: swap;
+}
+
+.l02 {
+    position: relative;
+    min-height: 100dvh;
+    overflow: hidden;
+    /* the drafting grid (global.css) over the sky gradient (--grad, set in Layer02.astro) */
+    background: var(--grid-dark), var(--grad, rgb(196, 201, 207));
+    container-type: inline-size; /* so "100cqw" below is this page's width, which excludes the scrollbar (100vw would not) */
+
+    /* The width of the stage (the 16:9 canvas): the window's width, but never narrower than the height-fit width and
+       never more than 4% wider than it (so at most 4% of the artwork's height is cropped off the bottom, and the flower
+       bed sits almost exactly where it does in the Photoshop export). The stage, the frame and the corner texts all use
+       it, so they share one scale: "x canvas pixels" is `calc(var(--stage-w) * x / 2560)`. */
+    --stage-w: clamp(calc(100dvh * 16 / 9), 100cqw, calc(100dvh * 16 / 9 * 1.04));
+    --frame-gap: calc(var(--stage-w) * 49 / 2560); /* the frame's distance from the window edge: 49px on the canvas */
+    /* Width of the window onto the canvas that each corner text lives in (500 canvas pixels). On a narrow window it is
+       capped at 45% of the page width, so the two texts shrink instead of running into each other. */
+    --corner-w: min(calc(var(--stage-w) * 500 / 2560), 45cqw);
+    /* the left corner holds the scene title, so its window is wider (820 canvas pixels), capped at 62% of the page */
+    --label-w: min(calc(var(--stage-w) * 820 / 2560), 62cqw);
+}
+
+/* the h1 is for search engines and screen readers; the visible text is drawn inside the artwork */
+.l02-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* The stage is the 16:9 canvas, `--stage-w` wide. In a window wider than 16:9 it is taller than the window by at most
+   4% and is pinned to the TOP, so at most a sliver of the flower bed at the bottom is cropped. In a window narrower than
+   16:9 it is as tall as the window and its sides are cropped. In a wide window (more than about 1.85:1) it stops growing
+   and the page's own background fills the sides (the flowers and the dark strip run out past the stage on both sides). The
+   black frame and the corner texts are NOT in the stage: they are pinned to the window's edges (see below), so they never
+   get cropped. The stage is a container, so the pieces inside size themselves in "cqw" and stay locked together. */
+.l02-stage,
+.l02-back {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: var(--stage-w);
+    aspect-ratio: 16 / 9;
+    transform: translateX(-50%);
+    container-type: inline-size;
+}
+
+/* sky + rose under the frame; the stage (flowers, figure) over it */
+.l02-back { z-index: 1; }
+.l02-frame { z-index: 2; }
+.l02-stage { z-index: 3; }
+
+.l02-layer {
+    position: absolute;
+    inset: 0;
+}
+
+.l02-piece {
+    position: absolute;
+    display: block;
+    max-width: none;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* The black frame. Its top, left and right are pinned to the window (its line is 3px on the original canvas, and it sits
+   49px in from the edges). Its bottom is tied to the artwork, not the window: it ends 49 canvas pixels above the bottom
+   of the stage, down among the flowers, so it is covered by them (and by the dark strip under them) like in the export,
+   and if the bottom of the stage is cropped the frame's bottom line goes with it. It sits above the rose and under the
+   flowers. */
+.l02-frame {
+    position: absolute;
+    top: var(--frame-gap);
+    left: var(--frame-gap);
+    right: var(--frame-gap);
+    height: calc(var(--stage-w) * 9 / 16 - 2 * var(--frame-gap));
+    --line: max(1px, calc(var(--stage-w) * 3 / 2560));
+    pointer-events: none;
+}
+
+/* The frame is eight half-edges. Each is as long as half a side and grows (script: scaleX / scaleY from 0) from the corner
+   toward the middle of the side, so the four lines draw themselves from the corners. */
+.l02-seg {
+    position: absolute;
+    background: #000;
+}
+
+.l02-seg.top-l,
+.l02-seg.top-r,
+.l02-seg.bot-l,
+.l02-seg.bot-r {
+    width: 50.2%;
+    height: var(--line);
+}
+
+.l02-seg.left-t,
+.l02-seg.left-b,
+.l02-seg.right-t,
+.l02-seg.right-b {
+    width: var(--line);
+    height: 50.2%;
+}
+
+.l02-seg.top-l { top: 0; left: 0; transform-origin: 0 50%; }
+.l02-seg.top-r { top: 0; right: 0; transform-origin: 100% 50%; }
+.l02-seg.bot-l { bottom: 0; left: 0; transform-origin: 0 50%; }
+.l02-seg.bot-r { bottom: 0; right: 0; transform-origin: 100% 50%; }
+.l02-seg.left-t { top: 0; left: 0; transform-origin: 50% 0; }
+.l02-seg.left-b { bottom: 0; left: 0; transform-origin: 50% 100%; }
+.l02-seg.right-t { top: 0; right: 0; transform-origin: 50% 0; }
+.l02-seg.right-b { bottom: 0; right: 0; transform-origin: 50% 100%; }
+
+/* a flower piece repeated mirrored beyond the artwork's left or right edge (the wrapper is flipped, the image inside is
+   animated like any other piece) */
+.l02-mirror {
+    position: absolute;
+    transform: scaleX(-1);
+    pointer-events: none;
+}
+
+.l02-mirror img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    user-select: none;
+}
+
+/* one shadow for the whole bunch of flowers, like the group's drop shadow in Photoshop */
+.l02-flowers {
+    pointer-events: none;
+    filter: drop-shadow(0.2477cqw 0.5313cqw 0.9766cqw rgba(0, 0, 0, 0.4));
+}
+
+.l02-figure-group {
+    pointer-events: none;
+}
+
+/* the red and cyan copies behind the figure make the colour-split edge */
+.l02-split {
+    opacity: 0.5;
+}
+
+.l02-panel-line {
+    position: absolute;
+    width: max(1px, 0.0391cqw);
+    background: #000;
+}
+
+/* ---- corner texts (SVG <text>, pinned to the window's top corners, at the same scale as the stage) ---- */
+
+.l02-corner {
+    position: absolute;
+    top: var(--frame-gap);
+    width: var(--corner-w); /* 500x160 canvas pixels, starting at the frame's corner */
+    height: calc(var(--corner-w) * 160 / 500);
+    overflow: visible;
+    pointer-events: none;
+}
+
+.l02-corner-left {
+    left: var(--frame-gap);
+    width: var(--label-w);
+    height: calc(var(--label-w) * 160 / 820);
+}
+
+.l02-corner-right {
+    right: var(--frame-gap);
+}
+
+.l02-numeral {
+    font-family: "PirataOne-Regular", serif;
+    fill: #04060a;
+}
+
+.l02-label {
+    font-family: "Dreamera-Regular", sans-serif;
+    fill: #04060a;
+}
+
+/* ---- the boxes (SHELVED: not shown while SHOW_BOXES is false in layer02Layout.ts; see Layer02Box.astro) ---- */
+
+.l02-box {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.l02-box.has-stroke {
+    border: max(1px, var(--stroke)) solid rgba(8, 10, 22, 0.92);
+}
+
+/* the fill has its own opacity so the outline and the dots stay sharp */
+.l02-box-fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--fill);
+    opacity: var(--alpha);
+}
+
+/* a halftone of small white dots */
+.l02-box-fill.is-dotted,
+.l02-box-patch {
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0.07cqw, transparent 0.1cqw);
+    background-size: 0.6cqw 0.6cqw;
+}
+
+/* the same halftone in dark dots (the PSD uses black dots at very low opacity on one of the boxes) */
+.l02-box-fill.is-dotted-dark {
+    background-image: radial-gradient(circle, rgba(5, 6, 12, 0.55) 0.07cqw, transparent 0.1cqw);
+    background-size: 0.5cqw 0.5cqw;
+}
+
+/* a pale dotted strip inside a box */
+.l02-box-patch {
+    position: absolute;
+    top: 4%;
+    bottom: 4%;
+    background-color: rgba(238, 236, 250, 0.85);
+}
+
+.l02-box-dot {
+    position: absolute;
+    width: 0.2cqw;
+    height: 0.2cqw;
+    border-radius: 50%;
+    background: #05060c;
+}
+
+.l02-box-dot.tl { top: -0.1cqw; left: -0.1cqw; }
+.l02-box-dot.tr { top: -0.1cqw; right: -0.1cqw; }
+.l02-box-dot.bl { bottom: -0.1cqw; left: -0.1cqw; }
+.l02-box-dot.br { bottom: -0.1cqw; right: -0.1cqw; }
+
+/* the window over the figure's torso: multiplied, so the engraving shows through, tinted lavender */
+.l02-box.is-window {
+    mix-blend-mode: multiply;
+}
+
+/* ==== VARIANTS (experimental) ====================================================================================
+   Each piece is hidden until its word is in the page's data-v attribute (src/lib/layer02Variants.ts, e.g. ?v=grain). */
+
+.l02-v {
+    display: none;
+}
+
+.l02[data-v~="grain"] .l02-v-grain,
+.l02[data-v~="invert"] .l02-v-invert,
+.l02[data-v~="tint"] .l02-v-tint,
+.l02[data-v~="dots"] .l02-v-dots,
+.l02[data-v~="frame"] .l02-v-frame,
+.l02[data-v~="slice"] .l02-v-slice,
+.l02[data-v~="ticks"] .l02-v-ticks,
+.l02[data-v~="bigtype"] .l02-v-bigtype,
+.l02[data-v~="bigline"] .l02-v-bigtype {
+    display: block;
+}
+
+/* ---- grain: PNG tiles by default; live mode uses the old noise filter ---- */
+.l02-grain,
+.l02-place-grain {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.l02-grain {
+    opacity: 0.32;
+    mix-blend-mode: overlay;
+}
+
+.l02-place-grain {
+    opacity: 0.11;
+    mix-blend-mode: screen;
+}
+
+html[data-grain="live"] .l02-place-grain {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: l02-grain-shift 0.6s steps(3) infinite;
+}
+
+html[data-grain="live"] .l02-grain {
+    background-size: 220px 220px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: l02-grain-shift 0.6s steps(3) infinite;
+}
+
+@keyframes l02-grain-shift {
+    33% { translate: -3% 2%; }
+    66% { translate: 2% -3%; }
+}
+
+/* ---- the job boxes: a copy of the stage's box that is not a stacking context, so blends reach the page ---- */
+.l02-over {
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--stage-w) / 2);
+    width: var(--stage-w);
+    aspect-ratio: 16 / 9;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.l02-vfill,
+.l02-vline {
+    position: absolute;
+    box-sizing: border-box;
+}
+
+/* inverts whatever is behind it (the page included, since .l02-over is not a stacking context): the light paper turns
+   dark and the engraving's dark lines turn light. The half-turn of hue after the invert keeps the colours cold (a plain
+   invert, or a white box on "difference", turns the cool grays warm). */
+.l02-vfill.is-invert {
+    -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+    backdrop-filter: invert(1) hue-rotate(180deg);
+}
+
+.l02-vfill.is-tint {
+    background: rgb(70, 110, 200);
+    opacity: 0.6;
+    mix-blend-mode: multiply;
+}
+
+.l02-vfill.is-dots {
+    background-color: rgba(222, 226, 240, 0.55);
+    background-image: radial-gradient(circle, rgba(6, 8, 16, 0.85) 32%, transparent 36%);
+    background-size: calc(var(--stage-w) * 9 / 2560) calc(var(--stage-w) * 9 / 2560);
+}
+
+.l02-vline {
+    border: max(1px, calc(var(--stage-w) * 2 / 2560)) solid #05060c;
+    --dot: max(3px, calc(var(--stage-w) * 8 / 2560));
+}
+
+.l02-vline i {
+    position: absolute;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: #05060c;
+}
+
+.l02-vline .tl { top: calc(var(--dot) / -2); left: calc(var(--dot) / -2); }
+.l02-vline .tr { top: calc(var(--dot) / -2); right: calc(var(--dot) / -2); }
+.l02-vline .bl { bottom: calc(var(--dot) / -2); left: calc(var(--dot) / -2); }
+.l02-vline .br { bottom: calc(var(--dot) / -2); right: calc(var(--dot) / -2); }
+
+/* ---- slice: the figure and its colour copies lose the bands, and band-only copies of the figure are shifted ---- */
+.l02[data-v~="slice"] :is(.l02-figure, .l02-split) {
+    -webkit-mask-image: var(--slice-hole);
+    mask-image: var(--slice-hole);
+}
+
+.l02-figure-slice {
+    -webkit-mask-image: var(--band);
+    mask-image: var(--band);
+    /* the fixed shift is in its `left`; --slip (canvas pixels, set by the scan pass) moves it a little further. A margin,
+       because GSAP owns the transform (sway) and writes `translate: none` inline. */
+    margin-left: calc(var(--slip, 0) * 100cqw / 2560);
+}
+
+/* ---- ticks: ruler marks just inside the frame's left and right lines, a long one every fifth ---- */
+.l02-ticks {
+    position: absolute;
+    top: 22%;
+    height: 44%;
+    width: calc(var(--stage-w) * 18 / 2560);
+    --step: calc(var(--stage-w) * 20 / 2560);
+    background-image:
+        repeating-linear-gradient(to bottom, #000 0 var(--line), transparent var(--line) calc(var(--step) * 5)),
+        repeating-linear-gradient(to bottom, #000 0 var(--line), transparent var(--line) var(--step));
+    background-size: 100% 100%, 50% 100%;
+    background-repeat: no-repeat;
+}
+
+.l02-ticks.left {
+    left: var(--line);
+    background-position: left top, left top;
+}
+
+.l02-ticks.right {
+    right: var(--line);
+    background-position: right top, right top;
+}
+
+/* ---- big type: a giant word behind everything in the figure group ---- */
+.l02-bigtype text {
+    font-family: "PirataOne-Regular", serif;
+    fill: rgba(20, 28, 52, 0.08);
+}
+
+.l02[data-v~="bigline"] .l02-bigtype text {
+    fill: none;
+    stroke: rgba(10, 14, 30, 0.35);
+    stroke-width: 2;
+}
+
+/* ---- the dev-only switch panel ---- */
+.l02-variant-panel {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 200;
+    display: grid;
+    gap: 4px;
+    max-width: 230px;
+    padding: 10px 12px;
+    font: 12px/1.3 system-ui, sans-serif;
+    color: #111;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #000;
+}
+
+.l02-variant-panel .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.l02-variant-panel button {
+    font: inherit;
+    padding: 1px 6px;
+    border: 1px solid #000;
+    background: #fff;
+    cursor: pointer;
+}
+
+.l02-variant-panel small {
+    color: #555;
+}
+
+.l02-variant-panel strong {
+    cursor: pointer;
+}
+
+.l02-variant-panel strong span {
+    font-weight: 400;
+    color: #555;
+}
+
+.l02-variant-panel:not(.is-open) > :not(strong) {
+    display: none;
+}
+
+/* ==== VARIANTS, round 2 ==== */
+
+.l02[data-v~="invert-tall"] .l02-v-invert-tall,
+.l02[data-v~="invert-band"] .l02-v-invert-band,
+.l02[data-v~="invert-big"] .l02-v-invert-big,
+.l02[data-v~="bigtop"] .l02-v-bigtype,
+.l02[data-v~="bigside"] .l02-v-bigtype,
+.l02[data-v~="orbit"] .l02-v-orbit,
+.l02[data-v~="sparkles"] .l02-v-sparkles,
+.l02[data-v~="lines"] .l02-v-lines,
+.l02[data-v~="bars"] .l02-v-bars,
+.l02[data-v~="spill"] .l02-v-spill,
+.l02[data-v~="focus"] .l02-v-focus {
+    display: block;
+}
+
+/* the giant word, moved up behind the echoes, or turned on its side along the left */
+.l02[data-v~="bigtop"] .l02-bigtype text {
+    transform: translateY(-640px);
+}
+
+.l02[data-v~="bigside"] .l02-bigtype text {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: translate(-900px, -346px) rotate(-90deg);
+}
+
+.l02-orbit path,
+.l02-orbit ellipse {
+    fill: none;
+    stroke: rgba(8, 12, 28, 0.55);
+    stroke-width: 1.6;
+}
+
+.l02-orbit .l02-orbit-dash {
+    stroke: rgba(8, 12, 28, 0.35);
+    stroke-dasharray: 6 16;
+}
+
+.l02-sparkles .dark {
+    fill: #05060c;
+}
+
+.l02-sparkles .blue {
+    fill: rgb(60, 100, 190);
+}
+
+.l02-lines line {
+    stroke: rgba(10, 14, 30, 0.4);
+    stroke-width: 1.4;
+}
+
+.l02-lines text {
+    font: 18px ui-monospace, monospace;
+    fill: rgba(10, 14, 30, 0.6);
+}
+
+.l02-lines circle {
+    fill: #05060c;
+}
+
+.l02-bar {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.l02-spill rect {
+    fill: rgba(6, 8, 16, 0.72);
+}
+
+.l02-focus {
+    position: absolute;
+    border: 0 solid #05060c;
+    --t: max(2px, calc(var(--stage-w) * 5 / 2560));
+}
+
+.l02-focus.tl { border-top-width: var(--t); border-left-width: var(--t); }
+.l02-focus.tr { border-top-width: var(--t); border-right-width: var(--t); }
+.l02-focus.bl { border-bottom-width: var(--t); border-left-width: var(--t); }
+.l02-focus.br { border-bottom-width: var(--t); border-right-width: var(--t); }
+
+/* the echoes glow (a blurred halo of their own colour); during the fall the reveal's blur filter takes over */
+.l02[data-v~="bloom"] .l02-echo {
+    filter: drop-shadow(0 0 0.8cqw rgba(120, 160, 255, 0.7)) drop-shadow(0 0 2.4cqw rgba(150, 180, 255, 0.4));
+}
+
+/* ==== VARIANTS, round 3 (dithering, orbit extras, labyrinth, constellations) ==== */
+
+.l02[data-v~="dither-sky"] .l02-v-dither-sky,
+.l02[data-v~="dither-halo"] .l02-v-dither-halo,
+.l02[data-v~="halftone"] .l02-v-halftone,
+.l02[data-v~="maze"] .l02-v-maze,
+.l02[data-v~="stars"] .l02-v-stars,
+.l02[data-v~="orbit2"] .l02-v-orbit2,
+.l02[data-v~="ringtext"] .l02-v-ringtext,
+.l02[data-v~="rider"] .l02-v-rider,
+.l02[data-v~="rose"] .l02-v-rose {
+    display: block;
+}
+
+/* archive rose window: glass lit from behind, sharp tracery over a bloomed copy, turning very slowly */
+.l02-rose {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.3;
+}
+
+.l02-rose-glass {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(circle closest-side, rgb(8 12 28 / 0.1), rgb(8 12 28 / 0.06) 42%, rgb(8 12 28 / 0.02) 88%, transparent 100%),
+        repeating-conic-gradient(from 7.5deg, rgb(8 12 28 / 0.08) 0 15deg, transparent 15deg 30deg);
+}
+
+.l02-rose-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.l02-rose-svg * {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+.l02-rose-sharp {
+    stroke: rgba(8, 12, 28, 0.45);
+    stroke-width: 1.1;
+}
+
+.l02-rose-bloom {
+    stroke: rgba(40, 60, 120, 0.5);
+    stroke-width: 2;
+    opacity: 0.16;
+    filter: blur(5px);
+}
+
+.l02-rose-glass,
+.l02-rose-spin {
+    animation: l02-rose-spin 600s linear infinite;
+}
+
+.l02-rose-glass {
+    transform-origin: center;
+}
+
+.l02-rose-spin {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+}
+
+@keyframes l02-rose-spin {
+    to { rotate: 1turn; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .l02-rose-glass,
+    .l02-rose-spin {
+        animation: none;
+    }
+}
+
+/* the dither canvases are tiny (one pixel per dither cell) and scaled up without smoothing, so the squares stay sharp */
+.l02-dither {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+.l02-dither.is-smooth {
+    image-rendering: auto; /* the halftone canvas is drawn at half resolution, round dots look better smoothed */
+}
+
+.l02-echo.is-dithered {
+    image-rendering: pixelated;
+}
+
+.l02-maze path {
+    fill: none;
+    stroke: rgba(10, 14, 30, 0.28);
+    stroke-width: 2;
+}
+
+.l02-stars polyline {
+    fill: none;
+    stroke: rgba(10, 14, 30, 0.45);
+    stroke-width: 1.4;
+}
+
+.l02-stars circle {
+    fill: #05060c;
+}
+
+.l02-rider {
+    fill: rgb(60, 100, 190);
+}
+
+.l02-ringtext text {
+    font: 22px ui-monospace, monospace;
+    letter-spacing: 6px;
+    fill: rgba(8, 12, 28, 0.55);
+}
+
+/* Home: Icarus opens over Sanctum after the eclipse flight. The drafting grid stays on /designs. */
+.l02-place {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+}
+
+.l02-place.is-in {
+    pointer-events: auto;
+}
+
+.l02-place[hidden] {
+    display: none;
+}
+
+/* laid out and decoded, but not shown until the horizon has finished dropping */
+.l02-place.is-preparing {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.l02.is-sanctum {
+    height: 100%;
+    min-height: 100%;
+    background: transparent; /* the dropped contrast scene stays underneath */
+    container-type: size; /* same --fs as Sanctum's .ct-edge (window, not the 2560 canvas) */
+    --fs: max(0.35, min(tan(atan2(100cqw, 1920px)), tan(atan2(100cqh, 1080px))));
+}
+
+.l02.is-sanctum .l02-sanctum-bg {
+    display: none; /* the contrast scene already carries the Sanctum ground and stars */
+}
+
+/* Sanctum's backdrop from the archive: two faint stars, a glow in the middle, and the sparkle-cornered frame */
+.l02-sanctum-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.l02-sanctum-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    margin: -540px 0 0 -960px;
+    scale: min(tan(atan2(100cqw, 1920px)), tan(atan2(100dvh, 1080px)));
+}
+
+.l02-sanctum-stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.l02-sanctum-glow {
+    position: absolute;
+    left: 260px;
+    top: -110px;
+    width: 1400px;
+    height: 1300px;
+    background: radial-gradient(closest-side, color-mix(in srgb, #b4c6ff 22%, transparent), transparent);
+}
+
+.l02-sanctum-star {
+    fill: rgba(255, 255, 255, 0.035);
+}
+
+.l02-sanctum-line {
+    fill: none;
+    stroke: rgba(233, 233, 238, 0.6);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* same box as the original Icarus frame */
+.l02-sanctum-border {
+    position: absolute;
+    top: var(--frame-gap);
+    left: var(--frame-gap);
+    right: var(--frame-gap);
+    z-index: 2;
+    height: calc(var(--stage-w) * 9 / 16 - 2 * var(--frame-gap));
+    pointer-events: none;
+}
+
+.l02-sanctum-border svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.l02-sanctum-ink {
+    fill: #e9e9ee;
+}
+
+.l02.is-sanctum .l02-frame {
+    display: none; /* the Sanctum frame is the border on this place */
+}
+
+.l02.is-sanctum .l02-back {
+    z-index: 1;
+    clip-path: inset(calc(48px * var(--fs)));
+}
+
+.l02.is-sanctum .l02-sanctum-border {
+    /* same box as .ct-edge-line: 48px in, in stage scale, on the window */
+    top: calc(48px * var(--fs));
+    left: calc(48px * var(--fs));
+    right: calc(48px * var(--fs));
+    bottom: calc(48px * var(--fs));
+    height: auto;
+    z-index: 2;
+}
+
+.l02.is-sanctum .l02-stage,
+.l02.is-sanctum .l02-corner {
+    z-index: 3;
+}
+
+body.is-icarus .ag-grain,
+body.is-icarus .ct-grain {
+    display: none;
+}
+
+body.is-icarus .ct-edge {
+    visibility: hidden; /* the Icarus sanctum border sits above the rose instead, so it is not seen through it */
+}
+
+.l02.is-sanctum .l02-sanctum-bg {
+    z-index: 0;
+}
+
+.l02.is-sanctum .l02-seg,
+.l02.is-sanctum .l02-panel-line {
+    background: rgb(233 233 238 / 0.72);
+}
+
+.l02.is-sanctum .l02-label,
+.l02.is-sanctum .l02-numeral {
+    fill: #e9e9ee;
+}
+
+
+.l02.is-sanctum .l02-ticks {
+    background-image:
+        repeating-linear-gradient(to bottom, rgb(233 233 238 / 0.8) 0 var(--line), transparent var(--line) calc(var(--step) * 5)),
+        repeating-linear-gradient(to bottom, rgb(233 233 238 / 0.8) 0 var(--line), transparent var(--line) var(--step));
+}
+
+.l02.is-sanctum .l02-bigtype text {
+    fill: rgba(233, 233, 238, 0.1);
+}
+
+.l02.is-sanctum[data-v~="bigline"] .l02-bigtype text {
+    fill: none;
+    stroke: rgba(233, 233, 238, 0.42);
+}
+
+.l02.is-sanctum .l02-orbit path,
+.l02.is-sanctum .l02-orbit ellipse,
+.l02.is-sanctum .l02-lines line,
+.l02.is-sanctum .l02-maze path,
+.l02.is-sanctum .l02-stars polyline {
+    stroke: rgba(233, 233, 238, 0.5);
+}
+
+.l02.is-sanctum .l02-orbit .l02-orbit-dash {
+    stroke: rgba(233, 233, 238, 0.32);
+}
+
+.l02.is-sanctum .l02-lines text,
+.l02.is-sanctum .l02-ringtext text {
+    fill: rgba(233, 233, 238, 0.62);
+}
+
+.l02.is-sanctum .l02-sparkles .dark,
+.l02.is-sanctum .l02-lines circle,
+.l02.is-sanctum .l02-stars circle {
+    fill: #e9e9ee;
+}
+
+.l02.is-sanctum .l02-rose-glass {
+    background:
+        radial-gradient(circle closest-side, rgb(240 244 255 / 0.06), color-mix(in srgb, #b4c6ff 5%, transparent) 42%, color-mix(in srgb, #b4c6ff 2%, transparent) 88%, transparent 100%),
+        repeating-conic-gradient(from 7.5deg, color-mix(in srgb, #b4c6ff 3%, transparent) 0 15deg, transparent 15deg 30deg);
+}
+
+.l02.is-sanctum .l02-rose-sharp {
+    stroke: rgb(233 233 238 / 0.5);
+}
+
+.l02.is-sanctum .l02-rose-bloom {
+    stroke: color-mix(in srgb, #b4c6ff 80%, white);
+    opacity: 0.16;
+}
+
+.l02.is-sanctum .l02-vline {
+    border-color: #e9e9ee;
+}
+
+.l02.is-sanctum .l02-vline i,
+.l02.is-sanctum .l02-focus {
+    background: #e9e9ee;
+    border-color: #e9e9ee;
+}
+
+.l02-variant-panel[hidden] {
+    display: none;
+}
+
+body.is-icarus .ct-back {
+    z-index: 70;
+}

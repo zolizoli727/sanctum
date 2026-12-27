@@ -1,0 +1,27 @@
+---
+import "../styles/global.css";
+
+const { title = "Sanctum" } = Astro.props;
+---
+
+<html lang="en" data-grain="tiles">
+    <head>
+        <meta charset="utf-8" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="generator" content={Astro.generator} />
+        <title>{title}</title>
+        <script is:inline>
+            try {
+                document.documentElement.dataset.grain = localStorage.getItem("sanctum-grain") === "live" ? "live" : "tiles";
+            } catch (e) {
+                document.documentElement.dataset.grain = "tiles";
+            }
+        </script>
+    </head>
+    <body>
+        <main>
+            <slot />
+        </main>
+    </body>
+</html>

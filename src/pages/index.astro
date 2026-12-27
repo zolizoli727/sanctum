@@ -1,0 +1,17 @@
+---
+import Basic from "../layouts/Basic.astro";
+import Angel from "../comps/layers/Angel.astro";
+
+// Public Sanctum: Contrast, then Welcome Traveler, then Icarus. No archive, intro, or nav.
+---
+
+<Basic title="Sanctum">
+    <Angel />
+</Basic>
+
+<script>
+    import { setupPages } from "../lib/pages";
+    import { setupAngel } from "../lib/angel";
+    setupPages();
+    setupAngel();
+</script>

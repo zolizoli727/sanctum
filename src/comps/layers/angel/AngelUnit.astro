@@ -1,0 +1,39 @@
+---
+// The angel as the user built it in angel.psd, as one movable piece: the photo, the white box set to Difference
+// (clipped to the photo, so it inverts only the angel) and the glitched face on top. Place it with unitAt() from
+// ./geo.ts; everything inside is sized from the unit's own width (container units), so it can be any size.
+//   cut   -> the statue cut out of its dark background (for light grounds, or to show things behind it)
+//   head  -> only her head and neck, cut out of `cut` (no wings or bust), still on the unit's full canvas
+//   plain -> the photo alone (no box, no glitched face)
+//   ink   -> the photo redrawn as a pen-and-ink drawing (black lines, transparent paper; made from angel-cut with an
+//            XDoG filter), for the techwear compositions; cut out like `cut`
+interface Props {
+    cut?: boolean;
+    head?: boolean;
+    ink?: boolean;
+    plain?: boolean;
+    class?: string;
+    style?: string;
+}
+const { cut = false, head = false, ink = false, plain = false, class: className, style } = Astro.props;
+const [src, w, h] = ink
+    ? ["/images/angel/angel-ink.webp", 1200, 1501]
+    : head
+      ? ["/images/angel/angel-head.webp", 1784, 2232]
+      : cut
+        ? ["/images/angel/angel-cut.webp", 1784, 2232]
+        : ["/images/angel/angel-hd.webp", 1784, 2232];
+---
+
+<div class:list={["ag-unit", (cut || head || ink) && "is-cut", ink && "is-ink", className]} style={style} aria-hidden="true">
+    <img class="ag-unit-photo" src={src} width={w} height={h} alt="" draggable="false" />
+    {
+        !plain && (
+            <>
+                <i class="ag-unit-box" />
+                <img class="ag-unit-face" src="/images/angel/face-distort-2x.webp" width="500" height="644" alt="" draggable="false" />
+            </>
+        )
+    }
+    <slot />
+</div>

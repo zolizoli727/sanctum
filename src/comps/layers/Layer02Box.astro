@@ -1,0 +1,31 @@
+---
+// One translucent box of Layer 02 (see `boxes` in src/lib/layer02Layout.ts). Sized in percent of the stage, so it scales
+// with the artwork. The fill has its own opacity; the outline and the corner dots are not affected by it.
+import { STAGE, type Box } from "../../lib/layer02Layout";
+
+interface Props {
+    box: Box;
+    // the big "window" laid over the figure (a different layer and a multiply blend; the data-part tells the animation)
+    window?: boolean;
+}
+
+const { box: b, window: isWindow = false } = Astro.props;
+const pct = (n: number, total: number) => `${((n / total) * 100).toFixed(4)}%`;
+const cq = (px: number) => `${((px / STAGE.w) * 100).toFixed(4)}cqw`;
+
+const style = [
+    `left:${pct(b.x, STAGE.w)}`,
+    `top:${pct(b.y, STAGE.h)}`,
+    `width:${pct(b.w, STAGE.w)}`,
+    `height:${pct(b.h, STAGE.h)}`,
+    `--fill:${b.fill}`,
+    `--alpha:${b.alpha}`,
+    `--stroke:${cq(b.stroke)}`,
+].join(";");
+---
+
+<div class:list={["l02-box", { "is-window": isWindow, "has-stroke": b.stroke > 0 }]} data-part={isWindow ? "window" : "box"} style={style} aria-hidden="true">
+    <span class:list={["l02-box-fill", { "is-dotted": b.dots === "light", "is-dotted-dark": b.dots === "dark" }]}></span>
+    {b.patch && <span class="l02-box-patch" style={`left:${pct(b.patch.dx, b.w)};width:${pct(b.patch.w, b.w)};`}></span>}
+    {b.corners && ["tl", "tr", "bl", "br"].map((corner) => <i class={`l02-box-dot ${corner}`}></i>)}
+</div>

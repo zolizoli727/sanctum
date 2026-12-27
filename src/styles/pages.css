@@ -1,0 +1,90 @@
+/* Vertical paging: the home page is a stack of full-screen pages that the scroll snaps between.
+   Markup: src/comps/astro/Page.astro. Which page is showing is tracked by src/lib/pages.ts (see the hooks there). */
+
+html:has(.page) {
+    scroll-snap-type: y mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.page) {
+        scroll-behavior: smooth; /* the nav links glide to their page */
+    }
+}
+
+.page {
+    position: relative;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always; /* a fast flick can not skip over a page */
+    /* Performance on a long page: the browser skips layout and painting for pages far off screen and keeps a
+       placeholder of the size given below ("auto" = remember the real size once it has been shown). Every scene
+       already hides its overflow, so the paint containment this brings changes nothing you can see. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 100dvh;
+}
+
+/* The seam between two pages (index.astro): a gradient band laid over the boundary, from the colour above
+   (--seam-from: the angel scene sets it to the ground of the composition showing) to the colour below (--seam-to:
+   the paper unless the seam sets its own), each side carrying its own grid. It takes no room (height 0), so the distance between snap points
+   stays one screen and the scroll never catches on it. Its opacity follows its place in the window (a scroll-driven
+   animation): none while a page is snapped in place (the band then sits half off screen at the very top or bottom),
+   full when the boundary crosses the middle of the window. Browsers without scroll-driven animations keep the hard
+   cut. */
+.page-seam {
+    position: relative;
+    z-index: 10; /* over both pages */
+    height: 0;
+    pointer-events: none;
+}
+
+.page-seam i {
+    --h: 44dvh;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--h) / -2);
+    height: var(--h);
+    background: linear-gradient(var(--seam-from, #060607) 8%, var(--seam-to, rgb(231, 231, 228)) 92%);
+    opacity: 0;
+}
+
+/* the grids: the dark scene's light one fading out downwards, the paper's dark one fading in */
+.page-seam i::before,
+.page-seam i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.page-seam i::before {
+    background: var(--grid-light);
+    mask-image: linear-gradient(#000 10%, transparent 60%);
+}
+
+.page-seam i::after {
+    background: var(--grid-dark);
+    mask-image: linear-gradient(transparent 40%, #000 90%);
+}
+
+@supports (animation-timeline: view()) {
+    .page-seam i {
+        animation: page-seam linear both;
+        animation-timeline: view();
+    }
+}
+
+/* the band's view progress runs from its top entering at the bottom of the window (0%) to its bottom leaving at the
+   top (100%); with a page snapped in place it is at about 15% or 85% */
+@keyframes page-seam {
+    0%,
+    16% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+    84%,
+    100% {
+        opacity: 0;
+    }
+}

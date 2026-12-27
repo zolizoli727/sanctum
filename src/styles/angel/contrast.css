@@ -1,0 +1,1721 @@
+/* CONTRAST (src/comps/layers/angel/CustomContrast.astro): Sanctum's dark world over the techwear hero's paper, cut at
+   y 540. Each half's decor is a [data-v] group (one shows: angel.ts); the lines' treatments are data-ct-up and data-ct-down on .ag.
+   Sections: ground · top decor (Sanctum) · bottom decor (techwear) · the two lines · type treatments. */
+
+.ag-contrast {
+    --bg: rgb(231, 231, 228); /* the hero's paper: the ground below the cut, and where the strip under the scene starts */
+    --dark: #060607; /* Sanctum's ground */
+    --ink: rgb(12, 13, 16); /* the hero's */
+    --hi: rgb(233, 233, 238); /* Sanctum's ink, on the dark */
+    --ac: #b4c6ff; /* Sanctum's light, in the top half (the accent switch changes it) */
+    --or: #ff5a1f; /* the hero's orange, in the bottom half */
+    --px: 0;
+    --py: 0;
+}
+
+.ct-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+#ct-dither circle,
+#ct-iso-dots circle {
+    fill: var(--ink);
+}
+
+#ct-iso-grid path {
+    fill: none;
+    stroke: rgb(12 13 16 / 0.3);
+    stroke-width: 1;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   the ground: each half covers the bleed on its side of the cut (the stage is 1920x1080; the bleed 2600px all
+   round, so the cut is 2600 + 540 = 3140px down each half). The top one has grain; the bottom one the hero's grid
+   (the user's Photoshop pattern at 200%). */
+.ct-high,
+.ct-low {
+    inset: -2600px;
+    overflow: hidden;
+}
+
+.ct-high {
+    clip-path: inset(0 0 calc(100% - var(--cut, 3140px)) 0);
+    background: var(--dark);
+}
+
+/* also the backdrop the inverting boxes see (clip-path makes this half their backdrop root, so its paper has to be
+   painted here) */
+.ct-low {
+    clip-path: inset(var(--cut, 3140px) 0 0 0);
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px) 40px 40px / 160px 160px,
+        linear-gradient(90deg, rgba(0, 0, 0, 0.2) 1px, transparent 1px) 40px 40px / 160px 160px,
+        linear-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px) 40px 40px / 32px 32px,
+        linear-gradient(90deg, rgba(0, 0, 0, 0.09) 1px, transparent 1px) 40px 40px / 32px 32px,
+        var(--bg);
+    /* parallax: the grid drifts against the pointer like the top half's stars, but further (--kg vs their 7-16px),
+       so the paper reads as nearer. The boxes invert it as it slides under them. */
+    --kg: 28px;
+    --gx: calc(40px - var(--px) * var(--kg));
+    --gy: calc(40px - var(--py) * var(--kg));
+    background-position: var(--gx) var(--gy), var(--gx) var(--gy), var(--gx) var(--gy), var(--gx) var(--gy), 0 0;
+}
+
+/* the floor lays the grid down itself */
+.ag[data-ct-bot="bot-floor"] .ct-low {
+    background: var(--bg);
+}
+
+/* the dark half's grain: PNG tiles by default; live mode uses the old noise filter */
+.ct-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+}
+
+html[data-grain="live"] .ct-grain {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: ct-grain 0.6s steps(3) infinite;
+}
+
+@keyframes ct-grain {
+    33% { background-position: -70px 40px; }
+    66% { background-position: 50px -60px; }
+}
+
+/* the stage's own frame inside a half: children are placed in stage pixels */
+.ct-frame {
+    position: absolute;
+    left: 2600px;
+    top: 2600px;
+    width: 1920px;
+    height: 1080px;
+}
+
+.ct-frame > *,
+.ct-v > * {
+    position: absolute;
+}
+
+.ct-v {
+    inset: 0;
+}
+
+/* the giant word in the middle of the page, in Cinzel, sized and centred by its ink ([data-centre], angel.ts). Set to
+   Difference: it comes out light on the dark half and in the ink colour on the paper. */
+.ct-sanctum {
+    font-family: "Cinzel", serif;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #dbdbd9; /* --bg minus --ink, a touch more neutral for the dark half */
+    mix-blend-mode: difference;
+}
+
+/* the two small words beside it */
+.ct-aside {
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* at the start: Nexus (the headline-font switch, .ag-h, changes it), hollow, with the extrude type style: its outline
+   repeated back toward the top right (each drop-shadow copies everything before it, so offsets 1, 2, 4 give eight evenly
+   spaced copies), which at this size melts into a soft glow. The outline is never thinner than 0.7 screen px (the stage
+   is scaled). */
+.ct-aside.is-top {
+    font-family: "Nexus", sans-serif;
+    color: transparent;
+    -webkit-text-stroke: max(1.6px, 0.7px / min(tan(atan2(100cqw, 1920px)), tan(atan2(100cqh, 1080px)))) var(--bg);
+    filter: drop-shadow(0.011em -0.016em 0 rgb(231 231 228 / 0.32)) drop-shadow(0.022em -0.032em 0 rgb(231 231 228 / 0.2)) drop-shadow(0.044em -0.064em 0 rgb(231 231 228 / 0.12));
+}
+
+/* at the end: the gothic, solid, with the misprint type style: a soft shadow, and an orange plate printed under the ink,
+   off register */
+.ct-aside.is-bottom {
+    isolation: isolate;
+    font-family: "PirataOne-Regular", serif;
+    color: var(--ink);
+    text-shadow: 0 0.1em 0.14em rgb(0 0 0 / 0.25);
+}
+
+.ct-aside.is-bottom::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--or);
+    text-shadow: none;
+    translate: 0.06em 0.05em;
+}
+
+/* the border along the window's edges, outside the stage (which stops short of them in windows that aren't 16:9). --fs is
+   the stage's scale, but never so small that its details close up. */
+.ct-edge {
+    --fs: max(0.35, min(tan(atan2(100cqw, 1920px)), tan(atan2(100cqh, 1080px))));
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ag[data-flags~="grid"] .ct-edge { --fs: tan(atan2(100cqw, 1920px)); }
+
+.ct-edge > * { position: absolute; }
+
+/* Sanctum's frame, 48px in; its lower part is cut off with the dark half */
+.ct-edge-line {
+    inset: 0;
+    width: 100%;
+    height: 50%;
+    overflow: hidden;
+}
+
+/* side lines that continue the top frame downward as the horizon drops, without moving the frame itself */
+.ct-edge-drop {
+    top: 50%;
+    width: 1px;
+    height: calc(var(--drop, 0) * 50%);
+    background: rgb(233 233 238 / 0.6);
+}
+
+.ct-edge-drop.is-l { left: calc(48px * var(--fs)); }
+.ct-edge-drop.is-r { right: calc(48px * var(--fs)); }
+
+/* the Sanctum frame, mirrored onto the bottom once the floor has been replaced */
+.ct-edge-line.is-mirror {
+    top: auto;
+    bottom: 0;
+    height: 50%;
+    transform: scaleY(-1);
+    opacity: clamp(0, calc((var(--drop, 0) - 0.72) / 0.28), 1);
+}
+
+.ct-edge-line rect {
+    x: calc(48px * var(--fs));
+    y: calc(48px * var(--fs));
+    width: calc(100% - 96px * var(--fs));
+    height: 200%;
+    fill: none;
+    stroke: rgb(233 233 238 / 0.6);
+}
+
+/* the scene's label in its top left corner, set like the archived hero's ("[ 01 ] Digital // Ascension_") */
+.ct-edge-label {
+    top: calc(82px * var(--fs));
+    left: calc(84px * var(--fs));
+    margin: 0;
+    font: 450 max(10px, 18px * var(--fs)) / 1.4 "UbuntuMono", ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    color: rgb(233 233 238 / 0.6);
+}
+
+.ag[data-flags~="grid"] .ct-edge-label { font-size: calc(18px * var(--fs)); }
+
+/* the live hero: Enter sits under Sanctum, on the paper. Go back returns to the old Fly ahead corner. */
+.ct-dive,
+.ct-back {
+    --fs: max(0.35, min(tan(atan2(100cqw, 1920px)), tan(atan2(100cqh, 1080px))));
+    position: absolute;
+    z-index: 42;
+    margin: 0;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+/* same card as the archived hero's Designs link: paper, ink rule, corner nodes, One Step */
+.ct-dive-slot {
+    position: absolute;
+    z-index: 42;
+    left: 50%;
+    bottom: clamp(78px, 11vh, 128px);
+    translate: -50% 0;
+}
+
+.ct-dive-slot.in-fade {
+    bottom: calc(clamp(78px, 11vh, 128px) + 50px);
+}
+
+.ct-dive-slot:has(.ct-dive[hidden]) {
+    display: none;
+}
+
+/* Go back shows Enter again; replay the same fade instead of popping it in */
+.ag.is-in .ct-dive-slot.is-back {
+    animation: ag-fade 1.4s ease both;
+}
+
+.ct-dive {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    z-index: 1;
+    padding: 20px 22px;
+    border: 1px solid rgb(12, 13, 16);
+    background: rgb(231, 231, 228);
+    color: rgb(12, 13, 16);
+    font: 400 clamp(24px, 2.6vw, 34px) / 1 "OneStep", sans-serif;
+    letter-spacing: 0;
+    text-align: center;
+    translate: none;
+}
+
+/* the slab's offset dither dots, behind the button so the label stays clear */
+.ct-dive-dots {
+    position: absolute;
+    z-index: 0;
+    inset: 14px -14px -14px 14px;
+    background-image: radial-gradient(circle, rgb(12 13 16 / 0.55) 0.8px, transparent 1.1px);
+    background-size: 5px 5px;
+    pointer-events: none;
+}
+
+/* One Step is wide and short; stretch the label so it doesn't look squashed. The frame stays unscaled. */
+.ct-dive span {
+    display: inline-block;
+    scale: 1 1.45;
+}
+
+.ct-dive::before,
+.ct-dive::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: rgb(12, 13, 16);
+}
+
+.ct-dive::before {
+    top: -4px;
+    left: -4px;
+}
+
+.ct-dive::after {
+    bottom: -4px;
+    right: -4px;
+}
+
+.ct-back {
+    top: calc(82px * var(--fs));
+    left: calc(84px * var(--fs));
+    padding: 0.45em 0.8em;
+    border: 1px solid rgb(233 233 238 / 0.55);
+    background: rgb(6 6 7 / 0.35);
+    color: rgb(233 233 238 / 0.88);
+    font: 450 max(10px, 16px * var(--fs)) / 1.2 "UbuntuMono", ui-monospace, monospace;
+}
+
+.ct-back[hidden],
+.ct-dive[hidden] {
+    display: none;
+}
+
+.ct-dive:hover,
+.ct-dive:focus-visible {
+    color: rgb(12, 13, 16);
+    border-style: dashed;
+    border-color: rgb(12, 13, 16);
+}
+
+.ct-back:hover,
+.ct-back:focus-visible {
+    color: #fff;
+    border-color: rgb(233 233 238 / 0.9);
+}
+
+.ct-dive:focus-visible {
+    outline: none; /* the dashed border is the focus sign, same as the Designs card */
+}
+
+.ct-back:focus-visible {
+    outline: 1px solid #fff;
+    outline-offset: 3px;
+}
+
+.ct-dive:disabled,
+.ct-back:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+/* Fly ahead ends here: only Layer 02's line fades in. The hero stays visible underneath. */
+.ct-arrive {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: transparent;
+    pointer-events: none;
+}
+
+.ct-arrive[hidden] {
+    display: none;
+}
+
+.ct-arrive-copy {
+    position: absolute;
+    /* the title's baseline sits on the horizon, like the archive lines */
+    bottom: calc(50% - var(--arrive-below, 0px) - 1px);
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 48px);
+    text-align: right;
+    opacity: 0;
+    translate: -50% 0;
+    /* grow from the baseline, so the letters stay on the horizon while the camera closes in */
+    transform-origin: 50% calc(100% - var(--arrive-below, 0px) - 1px);
+}
+
+.ct-arrive-copy.is-in {
+    opacity: 1;
+}
+
+.ct-arrive-title,
+.ct-arrive-reflect,
+.ct-arrive-intro {
+    opacity: 0;
+    translate: 0 -32px;
+}
+
+.ct-arrive-copy.is-in .ct-arrive-title,
+.ct-arrive-copy.is-in .ct-arrive-reflect,
+.ct-arrive-copy.is-in .ct-arrive-intro {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.ct-arrive-title {
+    position: relative;
+    margin: 0;
+    color: #dbdbd9;
+    font-family: "Cinzel", serif;
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    mix-blend-mode: difference;
+}
+
+/* reflect across the cut: the title mirrored onto the paper, faint, rippled, fading away from the horizon */
+.ct-arrive-reflect {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    color: rgb(12, 13, 16);
+    font-family: "Cinzel", serif;
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transform: scaleY(-1);
+    transform-origin: 50% var(--arrive-base, 100%);
+    mask-image: linear-gradient(to bottom, transparent var(--arrive-ink, 0px), #000 var(--arrive-base, 100%), transparent var(--arrive-base, 100%));
+    filter: url(#ct-ripple) blur(0.6px);
+    pointer-events: none;
+}
+
+.ct-arrive-copy.is-in .ct-arrive-reflect {
+    opacity: 0.22;
+}
+
+.ct-arrive-intro {
+    display: none;
+    margin: calc(0.7em - 10px) 0 0;
+    color: #e9e9ee;
+    font: 400 clamp(37.4px, 4.51vw, 61.6px) / 1 "Cinzel", serif;
+    text-align: center;
+    mix-blend-mode: difference;
+    translate: 0 -10px;
+}
+
+.ct-arrive-intro span {
+    color: #ff5a1f;
+}
+
+/* slabs: invert panel, offset ghost frame, dithered shadow falling down-right */
+.ct-arrive-slab {
+    position: fixed;
+    z-index: 41;
+    /* was inside the title block, whose top already sat below the frame; keep that same place on the floor */
+    top: calc(clamp(132px, 16vh, 176px) + 50vh - 109px);
+    left: clamp(28px, 7vw, 120px);
+    width: min(calc((34rem + 20px) * 1.15), calc(100% - 76px));
+    text-align: left;
+    pointer-events: none;
+}
+
+.ct-arrive-slab.is-shown {
+    pointer-events: auto;
+}
+
+.ct-arrive-slab.is-live {
+    top: calc(clamp(132px, 16vh, 176px) + 50vh - 84px);
+    left: clamp(56px, 9vw, 168px);
+    right: clamp(56px, 9vw, 168px);
+    width: auto;
+}
+
+.ct-arrive-slab.is-live > .ct-arrive-box {
+    min-height: 228px;
+    padding: 16px 20px 14px;
+}
+
+.ct-arrive-slab.is-live .ct-arrive-about {
+    font-size: clamp(46px, 4vw, 62px);
+    letter-spacing: 0.1em;
+}
+
+/* same misprint as "of Mind": Pirata One in ink, with an orange plate printed under it, off register */
+.ct-arrive-about {
+    position: absolute;
+    z-index: 3;
+    left: 5px;
+    bottom: calc(100% - 0.42em + 10px);
+    margin: 0;
+    isolation: isolate;
+    color: rgb(12, 13, 16);
+    font: 400 clamp(48px, 4.2vw, 66px) / 1 "PirataOne-Regular", serif;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0.1em 0.14em rgb(0 0 0 / 0.25);
+    opacity: var(--arrive, 0);
+}
+
+.ct-arrive-about::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: #ff5a1f;
+    text-shadow: none;
+    translate: 0.06em 0.05em;
+}
+
+.ct-arrive-slab.is-in .ct-arrive-about {
+    opacity: 1;
+}
+
+.ct-arrive-slab[hidden] {
+    display: none;
+}
+
+.ct-arrive-shadow {
+    display: none;
+}
+
+.ct-arrive-box {
+    z-index: 1;
+}
+
+.ct-arrive-ghost {
+    position: absolute;
+    inset: -14px auto auto -14px;
+    width: 100%;
+    height: 100%;
+    border: 1.4px solid rgb(12 13 16 / 0.8);
+    pointer-events: none;
+}
+
+.ct-arrive-box {
+    position: relative;
+    box-sizing: border-box;
+    min-height: calc(243px * 1.15);
+    padding: 22px 24px 20px;
+    visibility: hidden;
+    opacity: var(--arrive, 0);
+    -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+    backdrop-filter: invert(1) hue-rotate(180deg);
+}
+
+/* the invert turns the floor grid into bright lines that cut through the letters; a dark wash pushes those lines back */
+.ct-arrive-slab > .ct-arrive-box {
+    background: rgb(6 6 8 / 0.46);
+}
+
+.ct-arrive-slab.is-in .ct-arrive-box {
+    opacity: 1;
+}
+
+.ct-arrive-slab.is-prepared .ct-arrive-box,
+.ct-arrive-slab.is-in .ct-arrive-box,
+.ct-arrive-slab.is-fading .ct-arrive-box {
+    visibility: visible;
+}
+
+.ct-arrive-note,
+.ct-arrive-shadow,
+.ct-arrive-ghost,
+.ct-vn-rule,
+.ct-vn-menu {
+    opacity: var(--arrive, 0);
+}
+
+.ct-arrive-slab.is-in .ct-arrive-note,
+.ct-arrive-slab.is-in .ct-arrive-shadow,
+.ct-arrive-slab.is-in .ct-arrive-ghost,
+.ct-arrive-slab.is-in .ct-vn-rule,
+.ct-arrive-slab.is-in .ct-vn-menu {
+    opacity: 1;
+}
+
+/* visual-novel box: copy on the left, a thin rule, then the stacked menu */
+.ct-arrive-slab.is-live > .ct-arrive-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1px auto;
+    column-gap: 18px;
+    align-items: stretch;
+}
+
+.ct-vn-panel[hidden] {
+    display: none;
+}
+
+.ct-vn-copy {
+    display: flex;
+}
+
+.ct-vn-designs {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 100%;
+}
+
+.ct-icarus {
+    margin: 0;
+    padding: 14px 18px;
+    border: 1px solid rgb(233 233 238 / 0.8);
+    background: rgb(6 6 7 / 0.35);
+    color: #e9e9ee;
+    font: 400 clamp(22px, 2vw, 28px) / 1 "OneStep", sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: var(--arrive, 0);
+}
+
+.ct-arrive-slab.is-in .ct-icarus {
+    opacity: 1;
+}
+
+.ct-icarus:hover,
+.ct-icarus:focus-visible {
+    color: #ff5a1f;
+    border-color: #ff5a1f;
+}
+
+.ct-icarus:focus-visible {
+    outline: 1px solid #ff5a1f;
+    outline-offset: 3px;
+}
+
+.ct-vn-copy {
+    min-width: 0;
+    align-self: stretch;
+}
+
+.ct-vn-list {
+    text-align: left;
+}
+
+.ct-vn-foot {
+    margin-top: 1.1em;
+    text-align: left;
+}
+
+.ct-vn-rule {
+    width: 1px;
+    background: rgb(233 233 238 / 0.78);
+}
+
+.ct-vn-menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    min-width: 7.6rem;
+}
+
+.ct-vn-menu button {
+    margin: 0;
+    padding: 0.22em 0.2em;
+    border: 0;
+    background: none;
+    color: #e9e9ee;
+    font: 400 clamp(15px, 1.05vw, 17px) / 1.2 "UbuntuMono", ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 0 0.45em rgb(0 0 0 / 0.72);
+    cursor: pointer;
+}
+
+.ct-vn-menu button[aria-selected="true"],
+.ct-vn-menu button:hover,
+.ct-vn-menu button:focus-visible {
+    color: #ff5a1f;
+}
+
+.ct-vn-menu button:focus-visible {
+    outline: 1px solid #ff5a1f;
+    outline-offset: 2px;
+}
+
+.ct-grain-opt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0.85em 0 0;
+}
+
+.ct-grain-opt button {
+    margin: 0;
+    padding: 0.38em 0.72em;
+    border: 1px solid rgb(233 233 238 / 0.8);
+    background: none;
+    color: #e9e9ee;
+    font: 400 clamp(14px, 1vw, 16px) / 1.2 "UbuntuMono", ui-monospace, monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.ct-grain-opt button[aria-pressed="true"],
+.ct-grain-opt button:hover,
+.ct-grain-opt button:focus-visible {
+    color: #ff5a1f;
+    border-color: #ff5a1f;
+}
+
+.ct-grain-opt button:focus-visible {
+    outline: 1px solid #ff5a1f;
+    outline-offset: 2px;
+}
+
+.ct-arrive-note {
+    margin: 0;
+    color: #e9e9ee;
+    font: 400 clamp(16px, 1.25vw, 19px) / 1.5 "UbuntuMono", ui-monospace, monospace;
+    text-align: justify;
+}
+
+/* same CRT collapse as the terminal intro: the page squashes to a line, then a point, over white */
+html.is-shutdown {
+    background: #fff;
+}
+
+body.is-shutdown {
+    transform-origin: 50% 50%;
+    animation: ct-shutdown 1500ms ease-in forwards;
+}
+
+body.shutdown-done {
+    display: none;
+}
+
+@keyframes ct-shutdown {
+    15% {
+        transform: scale(1, 0.002);
+    }
+
+    30% {
+        transform: scale(0.0002, 0.002);
+    }
+
+    100% {
+        transform: scale(0.0002, 0.002);
+    }
+}
+
+.ct-arrive-slab > .ct-arrive-box .ct-arrive-note {
+    text-shadow: 0 0 0.45em rgb(0 0 0 / 0.72);
+}
+
+/* drops to the lower lines so the bio wraps around the smaller slab on the bottom right */
+.ct-arrive-wrap {
+    float: right;
+    width: calc(22rem - 12px);
+    height: 7.6rem;
+    margin: 0 0 0.4rem 0.8rem;
+    shape-outside: border-box;
+}
+
+.ct-arrive-note a {
+    color: #9eecff;
+    text-decoration: none;
+    text-shadow:
+        0 0 0.28em rgb(196 196 196 / 0.42),
+        0 0 0.7em rgb(168 168 168 / 0.22);
+}
+
+.ct-arrive-note a:visited {
+    color: #ff3b3b;
+}
+
+.ct-arrive-note span {
+    color: #ff5a1f;
+}
+
+/* smaller slab, overlapping the main one at its bottom right */
+.ct-arrive-chip {
+    position: absolute;
+    z-index: 2;
+    right: -18px;
+    bottom: -20px;
+    left: auto;
+    width: min(22rem, calc(100% - 48px));
+    pointer-events: auto;
+}
+
+.ct-arrive-chip .ct-arrive-box {
+    min-height: 235px;
+    padding: 12px 18px 14px;
+    overflow: hidden;
+    background: #000;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* same noise tile and flicker as the Sanctum grain, kept on the black fill so the letters stay clear */
+.ct-arrive-chip .ct-arrive-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    mix-blend-mode: screen;
+    background: url("/images/grain/1.png");
+    background-size: 192px 192px;
+}
+
+.ct-arrive-chip .ct-arrive-note {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(18px, 1.35vw, 20px);
+    line-height: 1.74;
+    text-align: justify;
+}
+
+/* the smaller slab's frame sits the other way from the main slab: down and right */
+.ct-arrive-chip .ct-arrive-ghost {
+    inset: auto -7px -7px auto;
+}
+
+.ct-fly-horizon {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.ct-fly-horizon > * {
+    position: absolute;
+}
+
+/* its sparkles, centred on the line */
+.ct-edge-star {
+    --r: calc(22px * var(--fs));
+    --in: calc(48px * var(--fs) - var(--r));
+    width: calc(2 * var(--r));
+    height: calc(2 * var(--r));
+    top: var(--in);
+    fill: var(--hi);
+}
+
+.ct-edge-star.is-tl { left: var(--in); }
+.ct-edge-star.is-tr { right: var(--in); }
+.ct-edge-star.is-top { --r: calc(11px * var(--fs)); left: calc(50% - var(--r)); }
+
+.ct-edge-star.is-bl,
+.ct-edge-star.is-br,
+.ct-edge-star.is-bot {
+    top: auto;
+    bottom: var(--in);
+    opacity: clamp(0, calc((var(--drop, 0) - 0.72) / 0.28), 1);
+}
+
+.ct-edge-star.is-bl { left: var(--in); }
+.ct-edge-star.is-br { right: var(--in); }
+.ct-edge-star.is-bot { --r: calc(11px * var(--fs)); left: calc(50% - var(--r)); }
+
+/* halfway between the corners and the middle, and between their sizes */
+.ct-edge-star:is(.is-ml, .is-mr) { --r: calc(16px * var(--fs)); }
+.ct-edge-star.is-ml { left: calc(25% + 24px * var(--fs) - var(--r)); }
+.ct-edge-star.is-mr { right: calc(25% + 24px * var(--fs) - var(--r)); }
+
+/* the two where the borders meet, in two halves: light above the cut, ink below it */
+.ct-edge-star:is(.is-l, .is-r) { top: calc(50% - var(--r)); clip-path: inset(0 0 50% 0); }
+.ct-edge-star.is-low { fill: var(--ink); clip-path: inset(50% 0 0 0); }
+.ct-edge-star.is-l { left: var(--in); }
+.ct-edge-star.is-r { right: var(--in); }
+
+/* the paper's: two mirrored sides, cut off at the horizon and under the middle piece's heavy ends */
+.ct-edge-low {
+    top: 50%;
+    bottom: 0;
+    left: 0;
+    right: calc(50% + 236px * var(--fs));
+    overflow: hidden;
+    /* the dropping horizon covers the paper border instead of the border fading in place */
+    clip-path: inset(calc(var(--drop, 0) * 100%) 0 0 0);
+}
+
+.ct-edge-low.is-r {
+    left: calc(50% + 236px * var(--fs));
+    right: 0;
+    transform: scaleX(-1);
+}
+
+.ct-edge-low svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: calc(3000px * var(--fs));
+    height: calc(3000px * var(--fs));
+    max-width: none;
+    overflow: visible;
+}
+
+.ct-edge-mid {
+    opacity: calc(1 - max(0, (var(--drop, 0) - 0.82) / 0.18));
+    --cut: max(0px, 700px * var(--fs) - 50cqw); /* in narrow windows its ends stop short of the corners' thick parts */
+    left: calc(50% - 400px * var(--fs));
+    bottom: 0;
+    width: calc(800px * var(--fs));
+    height: calc(100px * var(--fs));
+    clip-path: inset(0 var(--cut));
+}
+
+:is(.ct-edge-low, .ct-edge-mid) :is(path, circle, rect) { fill: var(--ink); }
+
+:is(.ct-edge-low, .ct-edge-mid) :is(.is-line, .is-heavy, .is-fine) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+:is(.ct-edge-low, .ct-edge-mid) .is-heavy { stroke-width: 9; }
+.ct-edge-low .is-fine { stroke-width: 1.6; }
+
+/* pointer parallax: each layer moves --k against the pointer, times the strength given to parallax() in angel.ts
+   (0.5: --px and --py run from -0.5 to 0.5) */
+.ct-par {
+    translate: calc(var(--px) * var(--k) * -1) calc(var(--py) * var(--k) * -1);
+}
+
+@keyframes ct-spin { to { rotate: 1turn; } }
+@keyframes ct-breathe { to { opacity: 0.6; } }
+@keyframes ct-sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+@keyframes ct-drift { to { translate: -40px 60px; } }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   TOP: Sanctum's world (hairlines and sparkles in its ink, light in its accent) */
+.ct-star { fill: rgba(255, 255, 255, 0.035); }
+.ct-ink { fill: var(--hi); }
+.ct-ink.is-soft { fill: rgb(233 233 238 / 0.7); }
+
+.ct-hair {
+    fill: none;
+    stroke: rgb(233 233 238 / 0.55);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.ct-hair.is-faint { stroke: rgb(233 233 238 / 0.2); }
+.ct-hair.is-dashed { stroke: rgb(233 233 238 / 0.45); stroke-dasharray: 2 12; }
+
+/* plain: the light from above */
+.ct-glow {
+    left: 260px;
+    top: -260px;
+    width: 1400px;
+    height: 1300px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ac) 22%, transparent), transparent);
+}
+
+.ag.is-in .ct-glow {
+    animation:
+        ag-fade 1.4s ease both,
+        sc-breathe 9s ease-in-out 1.4s infinite alternate;
+}
+
+/* arch: the window, lit from behind, the light pooling on the horizon at its foot */
+.ct-arch-glow {
+    left: 1000px;
+    top: -560px;
+    width: 1100px;
+    height: 1100px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ac) 30%, transparent), transparent);
+}
+
+.ct-arch {
+    overflow: hidden;
+    border-radius: 190px 190px 0 0;
+    background: #0b0b0d;
+    box-shadow: 0 0 120px -30px color-mix(in srgb, var(--ac) 50%, transparent);
+}
+
+.ct-arch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 38%, transparent 55%, rgba(0, 0, 0, 0.75));
+    pointer-events: none;
+}
+
+.ct-arch-angel {
+    filter: grayscale(0.65) contrast(1.08) brightness(1.05);
+}
+
+.ct-pool {
+    top: 470px;
+    width: 1120px;
+    height: 140px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ac) 34%, transparent), transparent);
+}
+
+.ct-orbit {
+    fill: none;
+    stroke: rgb(233 233 238 / 0.6);
+    stroke-width: 1.3;
+}
+
+.ct-comet {
+    fill: none;
+    stroke: var(--hi);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-dasharray: 6 94;
+    animation: sc-comet 14s linear infinite;
+}
+
+/* horizon: the eclipse, its corona and rays, a dial; a flare where it meets the horizon */
+.ct-corona {
+    width: 1800px;
+    height: 1800px;
+    background: radial-gradient(
+        circle closest-side,
+        color-mix(in srgb, var(--ac) 60%, transparent) 0 32%,
+        color-mix(in srgb, var(--ac) 20%, transparent) 38%,
+        color-mix(in srgb, var(--ac) 6%, transparent) 60%,
+        transparent 100%
+    );
+}
+
+.ct-sunrays {
+    width: 2200px;
+    height: 2200px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, transparent 0 1.7deg, color-mix(in srgb, var(--ac) 16%, transparent) 2deg 2.3deg, transparent 2.6deg 4deg);
+    mask: radial-gradient(circle closest-side, transparent 0 27%, #000 30%, transparent 72%);
+}
+
+.ag.is-in .ct-sunrays {
+    animation:
+        ag-fade 1.4s ease var(--d, 0s) both,
+        ct-spin 420s linear infinite;
+}
+
+.ct-sun,
+.ct-corona,
+.ct-sunrays,
+.ct-flare {
+    transform-origin: 50% 50%;
+}
+
+.ct-sun {
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 0%, #16171c, #020203 62%);
+    box-shadow:
+        inset 0 16px 26px -12px color-mix(in srgb, var(--ac) 85%, white),
+        0 0 0 1px rgb(233 233 238 / 0.22),
+        0 -4px 50px -6px color-mix(in srgb, var(--ac) 55%, transparent);
+}
+
+.ag.is-in .ct-dial {
+    animation:
+        ag-fade 1.4s ease var(--d, 0s) both,
+        ct-spin 240s linear infinite;
+}
+
+.ct-moon {
+    animation: ct-spin 90s linear infinite;
+}
+
+.ct-flare {
+    width: 1520px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(240 244 255 / 0.95), color-mix(in srgb, var(--ac) 50%, transparent) 35%, transparent);
+    filter: blur(0.6px);
+}
+
+/* rapture: two sets of rays turning against each other, the light at their source, motes */
+.ct-rays {
+    width: 3600px;
+    height: 3600px;
+    border-radius: 50%;
+    mask: radial-gradient(circle closest-side, #000 6%, rgb(0 0 0 / 0.5) 28%, transparent 60%);
+}
+
+.ct-rays.is-a {
+    background: repeating-conic-gradient(from 0deg, transparent 0 2.2deg, color-mix(in srgb, var(--ac) 18%, transparent) 2.8deg 3.1deg, transparent 3.7deg 6.5deg);
+}
+
+.ct-rays.is-b {
+    background: repeating-conic-gradient(from 1.3deg, transparent 0 4deg, rgb(240 244 255 / 0.08) 4.6deg 5.8deg, transparent 6.4deg 11deg);
+    filter: blur(5px);
+}
+
+.ag.is-in .ct-rays.is-a {
+    animation:
+        ag-fade 1.4s ease var(--d, 0s) both,
+        ct-sway 26s ease-in-out infinite alternate;
+}
+
+.ag.is-in .ct-rays.is-b {
+    animation:
+        ag-fade 1.4s ease var(--d, 0s) both,
+        ct-sway 34s ease-in-out infinite alternate-reverse;
+}
+
+/* Virgo: faint enough to be found rather than seen */
+.ct-virgo { fill: rgb(233 233 238 / 0.6); }
+.ct-virgo-lines { fill: none; stroke: rgb(233 233 238 / 0.22); stroke-width: 1.2; }
+
+.ct-source {
+    width: 1400px;
+    height: 1400px;
+    background: radial-gradient(closest-side, rgb(240 244 255 / 0.6), color-mix(in srgb, var(--ac) 26%, transparent) 32%, transparent 72%);
+}
+
+.ag.is-in .ct-source {
+    animation:
+        ag-fade 1.4s ease var(--d, 0s) both,
+        ct-breathe 8s ease-in-out 1.4s infinite alternate;
+}
+
+.ct-motes {
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    border-radius: 50%;
+    animation: ct-drift 26s ease-in-out infinite alternate;
+}
+
+/* nave: ribs fading with depth (--o), the door of light at the end */
+.ct-nave-light {
+    width: 1400px;
+    height: 1400px;
+    background: radial-gradient(closest-side, rgb(240 244 255 / 0.45), color-mix(in srgb, var(--ac) 22%, transparent) 22%, transparent 72%);
+}
+
+.ct-rib {
+    fill: none;
+    stroke: rgb(233 233 238 / var(--o, 0.4));
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+}
+
+.ct-door {
+    fill: rgb(240 244 255 / 0.9);
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ac) 90%, transparent)) drop-shadow(0 0 50px color-mix(in srgb, var(--ac) 60%, transparent));
+}
+
+/* rose: the glass lit from behind (radial light + alternating panes), the tracery sharp over a bloomed copy */
+.ct-glass {
+    border-radius: 50%;
+    background:
+        radial-gradient(circle closest-side, rgb(240 244 255 / 0.3), color-mix(in srgb, var(--ac) 22%, transparent) 42%, color-mix(in srgb, var(--ac) 7%, transparent) 88%, transparent 100%),
+        repeating-conic-gradient(from 7.5deg, color-mix(in srgb, var(--ac) 12%, transparent) 0 15deg, transparent 15deg 30deg);
+}
+
+.ct-rose * {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+.ct-rose.is-sharp { stroke: rgb(233 233 238 / 0.5); stroke-width: 1.1; }
+
+.ct-rose.is-bloom {
+    stroke: color-mix(in srgb, var(--ac) 80%, white);
+    stroke-width: 3;
+    filter: blur(7px);
+}
+
+.ag.is-in :is(.ct-rose, .ct-glass) {
+    animation:
+        ag-fade 1.4s ease var(--d, 0s) both,
+        ct-spin 600s linear infinite;
+}
+
+.ag.is-in .ct-rose.is-bloom {
+    animation:
+        ct-bloom 1.4s ease var(--d, 0s) both,
+        ct-spin 600s linear infinite;
+}
+
+@keyframes ct-bloom { from { opacity: 0; } to { opacity: 0.55; } }
+
+/* orbit: the planet lit from the top left, a network on its face, its ring, two wide orbits */
+.ct-planet-glow {
+    width: 1400px;
+    height: 1400px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ac) 22%, transparent), transparent);
+}
+
+.ct-planet {
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #3b404d 0%, #16181e 34%, #060608 66%, #000 100%);
+    box-shadow:
+        inset 14px 16px 34px -18px rgb(220 230 255 / 0.6),
+        0 0 90px -30px color-mix(in srgb, var(--ac) 70%, transparent);
+}
+
+.ct-plexus {
+    fill: none;
+    stroke: rgb(233 233 238 / 0.26);
+    stroke-width: 0.8;
+}
+
+.ct-ring {
+    fill: none;
+    stroke: rgb(233 233 238 / 0.75);
+    stroke-width: 1.4;
+}
+
+.ct-ring.is-wide {
+    stroke: rgb(233 233 238 / 0.12);
+    stroke-width: 11;
+}
+
+.ct-orbits .ct-hair { stroke: rgb(233 233 238 / 0.34); }
+
+.ag.is-in .ct-orbits {
+    animation:
+        ag-fade 1.4s ease var(--d, 0s) both,
+        ct-spin 320s linear infinite;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   BOTTOM: the techwear hero's world (ink hairlines 1.4 px, dots, one orange) */
+.ct-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+}
+
+.ct-line.is-faint { stroke-opacity: 0.4; }
+.ct-line.is-dashed { stroke-dasharray: 4 6; }
+.ct-dot { fill: var(--ink); }
+.ct-warn { fill: var(--or); stroke: none; }
+
+.ct-node {
+    fill: var(--bg);
+    stroke: var(--ink);
+    stroke-width: 1.4;
+}
+
+.ct-node.is-accent { stroke: var(--or); }
+
+/* hero: the traces, drawn 1600 x 600 and spread over the bottom half: 90% of its height tall (--u: stage px per
+   drawing unit, 0.9 * --hh / 600 = 1.62 * --ts), their right edge 96% across the window, their middle 54% down the
+   half (keeping their 45-degree angles at any window shape) */
+.ct-traces {
+    --u: calc(1.62 * var(--ts, 0.5));
+    overflow: visible;
+    width: calc(1600px * var(--u));
+    height: calc(600px * var(--u));
+    left: calc(var(--vx, 0px) + 0.96 * var(--vw, 1920px) - 1600px * var(--u));
+    top: calc(540px + 0.54 * var(--hh, 540px) - 300px * var(--u));
+}
+
+.ct-dots circle {
+    r: calc(5px / var(--u));
+    fill: var(--ink);
+}
+
+.ct-traces path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+}
+
+.ct-trace-bold path { stroke-width: 6; }
+.ct-traces .ct-warn { fill: var(--or); stroke: none; }
+
+.ct-codes text {
+    font: 400 calc(15px / var(--u)) "UbuntuMono", ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    fill: rgb(98, 100, 106);
+}
+
+.ct-invert {
+    left: calc(var(--vx, 0px) + var(--l) * var(--vw, 1920px));
+    top: calc(540px + var(--t) * var(--hh, 540px));
+    width: calc(var(--w) * var(--vw, 1920px));
+    height: calc(var(--h) * var(--hh, 540px));
+    -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+    backdrop-filter: invert(1) hue-rotate(180deg);
+}
+
+.ct-mark {
+    position: absolute;
+    --inset: 18px;
+    color: var(--bg);
+}
+
+.ct-mark.tl { top: var(--inset); left: var(--inset); }
+.ct-mark.tr { top: var(--inset); right: var(--inset); }
+.ct-mark.bl { bottom: var(--inset); left: var(--inset); }
+.ct-mark.br { bottom: var(--inset); right: var(--inset); }
+
+.ct-mark.is-cross,
+.ct-mark.is-cross-big {
+    width: 25px;
+    height: 25px;
+    background:
+        linear-gradient(currentColor, currentColor) center / 100% 1.4px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 1.4px 100% no-repeat;
+}
+
+.ct-mark.is-cross-big { width: 40px; height: 40px; }
+.ct-mark.is-chevron { width: 37px; height: 20px; overflow: visible; }
+.ct-mark.is-chevron path { fill: none; stroke: currentColor; stroke-width: 1.4; }
+
+/* floor: the grid in perspective (skewed about the horizon by the pointer: the camera sliding sideways), a haze
+   where it meets the horizon, monoliths that invert the floor */
+.ct-floor {
+    transform: skewX(calc(var(--px) * -7deg));
+}
+
+.ct-floor-minor,
+.ct-floor-major {
+    fill: none;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.ct-floor-minor { stroke: rgb(12 13 16 / 0.22); }
+.ct-floor-major { stroke: rgb(12 13 16 / 0.55); stroke-width: 1.4; }
+
+/* Once Icarus is up, the dropped cut can still leave a strip of the techwear floor in short windows. */
+body.is-icarus .ct-low {
+    display: none;
+}
+
+body.is-icarus .ct-high {
+    clip-path: none;
+}
+
+body.is-icarus .ag-contrast .ag-bleed {
+    background: var(--dark);
+}
+
+.ct-haze {
+    left: -2600px;
+    top: 540px;
+    width: 7120px;
+    height: 300px;
+    background: linear-gradient(var(--bg) 0, rgb(231 231 228 / 0.85) 14%, transparent 100%);
+}
+
+.ct-mono {
+    -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+    backdrop-filter: invert(1) hue-rotate(180deg);
+}
+
+.ct-mono i {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgb(231 231 228 / 0.45);
+}
+
+/* the "no floor rectangles" and "no titles" switches: the bare scene */
+.ag[data-flags~="noblocks"] :is(.ct-mono, .ct-dither),
+.ag[data-flags~="notext"] :is(.ct-up, .ct-down, .ct-ghost, .ct-frost) {
+    display: none !important;
+}
+
+.ct-dither {
+    fill: url(#ct-dither);
+    opacity: 0.55;
+}
+
+/* bus: each ribbon is a stack of strokes (ink, then paper 2.8 px narrower), lifted off the paper by a shadow */
+.ct-bus {
+    filter: drop-shadow(0 16px 12px rgb(0 0 0 / 0.2));
+}
+
+.ct-wire {
+    fill: none;
+    stroke: var(--ink);
+    stroke-linejoin: miter;
+}
+
+.ct-wire.is-gap { stroke: var(--bg); }
+
+.ct-packet {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 8;
+    stroke-dasharray: 0.03 0.97;
+    animation: ct-run var(--t, 6s) linear infinite;
+}
+
+.ct-packet.is-accent { stroke: var(--or); }
+
+@keyframes ct-run {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+
+.ct-block { fill: var(--ink); }
+
+.ct-pins {
+    fill: none;
+    stroke: var(--bg);
+    stroke-width: 1.4;
+}
+
+/* scope: the lens (centre --lx/--ly, nearer than the paper, so it drifts further against the pointer) shows the
+   grid at twice its size: magnified about the lens centre c, a line at p lands on c + 2(p - c), so the doubled
+   grid is shifted by 2 * (the paper's drift) - 2c, plus the radius (backgrounds start at the lens's corner) */
+.ct-v[data-v="bot-scope"] {
+    --lx: calc(540px - var(--px) * 42px);
+    --ly: calc(830px - var(--py) * 32px);
+    --lr: 210px;
+    --gs: calc(var(--px) * var(--kg) * -1);
+    --gsy: calc(var(--py) * var(--kg) * -1);
+}
+
+.ct-lens,
+.ct-lens-shadow {
+    width: calc(2 * var(--lr));
+    height: calc(2 * var(--lr));
+    border-radius: 50%;
+}
+
+.ct-lens {
+    --mx: calc(2 * var(--gs) - 2 * var(--lx) + var(--lr));
+    --my: calc(2 * var(--gsy) - 2 * var(--ly) + var(--lr));
+    left: calc(var(--lx) - var(--lr));
+    top: calc(var(--ly) - var(--lr));
+    background:
+        radial-gradient(circle closest-side, transparent 62%, rgb(0 0 0 / 0.3) 100%),
+        linear-gradient(135deg, rgb(255 255 255 / 0.55), transparent 30%),
+        linear-gradient(rgba(0, 0, 0, 0.22) 2px, transparent 2px) var(--mx) var(--my) / 320px 320px,
+        linear-gradient(90deg, rgba(0, 0, 0, 0.22) 2px, transparent 2px) var(--mx) var(--my) / 320px 320px,
+        linear-gradient(rgba(0, 0, 0, 0.1) 2px, transparent 2px) var(--mx) var(--my) / 64px 64px,
+        linear-gradient(90deg, rgba(0, 0, 0, 0.1) 2px, transparent 2px) var(--mx) var(--my) / 64px 64px,
+        rgb(238 238 235);
+    box-shadow:
+        inset 0 0 0 1.4px var(--ink),
+        inset 0 0 30px 4px rgb(255 90 31 / 0.12);
+}
+
+.ct-lens-shadow {
+    left: calc(var(--lx) - var(--lr) + 40px);
+    top: calc(var(--ly) - var(--lr) + 52px);
+    background: rgb(0 0 0 / 0.22);
+    filter: blur(28px);
+}
+
+.ct-reticle {
+    left: calc(var(--lx) - 260px);
+    top: calc(var(--ly) - 260px);
+    width: 520px;
+    height: 520px;
+    overflow: visible;
+}
+
+/* stack: the plates; a soft shadow on the paper under them */
+.ct-stack-shadow {
+    fill: rgb(0 0 0 / 0.18);
+    filter: blur(20px);
+}
+
+.ct-plate {
+    filter: drop-shadow(0 14px 10px rgb(0 0 0 / 0.14));
+}
+
+.ct-plate-face,
+.ct-plate-inner {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+}
+
+.ct-plate.is-0 .ct-plate-face { fill: var(--bg); }
+.ct-plate.is-2 .ct-plate-face { fill: var(--ink); }
+.ct-plate.is-2 .ct-plate-inner { stroke: rgb(231 231 228 / 0.55); }
+.ct-plate.is-3 { filter: none; }
+.ct-plate.is-3 .ct-plate-face { fill: rgb(255 90 31 / 0.06); stroke: var(--or); }
+
+/* slabs: long shadows in dithered dots (fading along their length), ghost frames, slabs that invert */
+.ct-long {
+    fill: url(#ct-dither);
+    opacity: 0.6;
+}
+
+.ct-ghost-frame {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+}
+
+.ct-ghost-frame.is-accent { stroke: var(--or); }
+
+.ct-slab {
+    -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+    backdrop-filter: invert(1) hue-rotate(180deg);
+}
+
+/* slabs + angel: a plain invert, like the white Difference box in the PSD it stands in for (her browns turn blue) */
+.ct-slab.is-angel {
+    -webkit-backdrop-filter: invert(1);
+    backdrop-filter: invert(1);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   the two lines (sized and placed by fitLine in src/lib/angel.ts) */
+.ct-up,
+.ct-down,
+.ct-ghost {
+    white-space: nowrap;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+/* the letters switch: Each Word Capitalised instead of ALL CAPS. The gothic's "p" then hangs below the cut, where its
+   paper colour would vanish on the paper, so the line inverts what it crosses (like 727's headline) */
+.ag[data-ct-case="words"] :is(.ct-up, .ct-down, .ct-ghost, .ct-sanctum) {
+    text-transform: none;
+}
+
+.ag[data-ct-case="words"] .ct-up {
+    mix-blend-mode: difference;
+}
+
+/* UPLOAD YOUR MIND: outlined (hollow) in the hero's paper colour on the dark, set in 727's gothic */
+.ct-up {
+    color: transparent;
+    -webkit-text-stroke: 0.0066em var(--bg);
+    font-family: "PirataOne-Regular", serif;
+}
+
+/* Download My Soul: filled in the hero's ink, set in the hero title's blocky font (html[data-lower], the "hero
+   title font" switch), spaced, stretched a quarter taller (data-sy). .ct-ghost is its copy outside the bottom half. */
+.ct-down,
+.ct-ghost {
+    color: var(--ink);
+    font-family: "HuntingFishing", sans-serif;
+    letter-spacing: 0.05em;
+}
+
+html[data-lower="low-urban"] :is(.ct-down, .ct-ghost) { font-family: "UrbanBlock", sans-serif; }
+html[data-lower="low-spirit"] :is(.ct-down, .ct-ghost) { font-family: "BlackSpirit", sans-serif; }
+html[data-lower="low-chunky"] :is(.ct-down, .ct-ghost) { font-family: "ChunkyStacked", sans-serif; }
+html[data-lower="low-onestep"] :is(.ct-down, .ct-ghost) { font-family: "OneStep", sans-serif; }
+html[data-lower="low-nexus"] :is(.ct-down, .ct-ghost) { font-family: "Nexus", sans-serif; }
+html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "CreateFuture", sans-serif; }
+
+.ct-ghost,
+.ct-frost {
+    display: none;
+}
+
+/* copies of a line for the effects below: same text, same box */
+:is(.ct-up, .ct-down)::before,
+:is(.ct-up, .ct-down)::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* ---- bloom / misprint: the gothic glows in Sanctum's light over a blurred halo of itself; the blocky floats on a
+   soft shadow with an orange outline printed off-register ---- */
+.ag[data-ct-up="txt-bloom"] .ct-up {
+    -webkit-text-stroke-width: 0.009em;
+    filter: drop-shadow(0 0 0.03em color-mix(in srgb, var(--ac) 80%, transparent)) drop-shadow(0 0 0.16em color-mix(in srgb, var(--ac) 45%, transparent));
+}
+
+.ag[data-ct-up="txt-bloom"] .ct-up::before {
+    content: attr(data-text);
+    z-index: -1;
+    color: var(--ac);
+    -webkit-text-stroke: 0;
+    opacity: 0.3;
+    filter: blur(0.1em);
+}
+
+.ag[data-ct-down="txt-bloom"] .ct-down {
+    isolation: isolate;
+    text-shadow: 0 0.1em 0.14em rgb(0 0 0 / 0.25);
+}
+
+/* the orange plate, printed under the ink and off register */
+.ag[data-ct-down="txt-bloom"] .ct-down::after {
+    content: attr(data-text);
+    z-index: -1;
+    color: var(--or);
+    text-shadow: none;
+    translate: 0.045em 0.035em;
+}
+
+/* ---- extrude: the gothic's outline repeated back toward the top right (each drop-shadow copies everything before
+   it, so offsets 1, 2, 4 give eight evenly spaced copies); the blocky as a solid block with a 45-degree side ---- */
+.ag[data-ct-up="txt-extrude"] .ct-up {
+    filter: drop-shadow(0.008em -0.012em 0 rgb(231 231 228 / 0.55)) drop-shadow(0.016em -0.024em 0 rgb(231 231 228 / 0.4)) drop-shadow(0.032em -0.048em 0 rgb(231 231 228 / 0.25));
+}
+
+.ag[data-ct-down="txt-extrude"] .ct-down {
+    text-shadow:
+        0.005em 0.005em 0 #a9aaa6, 0.01em 0.01em 0 #a9aaa6, 0.015em 0.015em 0 #a7a8a4, 0.02em 0.02em 0 #a5a6a2,
+        0.025em 0.025em 0 #a3a4a0, 0.03em 0.03em 0 #a1a29e, 0.035em 0.035em 0 #9fa09c, 0.04em 0.04em 0 #9d9e9a,
+        0.045em 0.045em 0 #9b9c98, 0.05em 0.05em 0 #999a96, 0.055em 0.055em 0 #979894, 0.06em 0.06em 0 #959692,
+        0.065em 0.065em 0 #939490, 0.07em 0.07em 0 #91928e, 0.075em 0.075em 0 #8f908c, 0.08em 0.08em 0 #8d8e8a,
+        0.1em 0.12em 0.12em rgb(0 0 0 / 0.22);
+}
+
+/* ---- reflect: each line mirrored across the cut into the other world, faint, rippled, fading away from it ---- */
+.ag[data-ct-up="txt-reflect"] .ct-up::after {
+    content: attr(data-text);
+    color: var(--ink);
+    -webkit-text-stroke: 0;
+    opacity: 0.22;
+    transform: scaleY(-1);
+    transform-origin: 50% var(--ink-b);
+    mask-image: linear-gradient(to bottom, transparent var(--ink-t), #000 var(--ink-b), transparent var(--ink-b));
+    filter: url(#ct-ripple) blur(0.6px);
+}
+
+/* (the line is set to Difference: light darkens the paper) */
+.ag[data-ct-up="txt-reflect"][data-ct-case="words"] .ct-up::after {
+    color: var(--bg);
+}
+
+.ag[data-ct-down="txt-reflect"] .ct-ghost {
+    display: block;
+    color: var(--hi);
+    opacity: 0.16;
+    transform: scaleY(-1);
+    mask-image: linear-gradient(to bottom, #000 var(--ink-t), transparent var(--ink-b));
+    filter: url(#ct-ripple) blur(0.6px);
+}
+
+/* ---- tilt: the two lines on planes meeting at the horizon: the gothic leans back into the dark, the blocky lies
+   forward on the paper ---- */
+.ag[data-ct-up="txt-tilt"] .ct-up {
+    transform: perspective(1600px) rotateX(38deg);
+}
+
+.ag[data-ct-down="txt-tilt"] .ct-down {
+    transform: perspective(1100px) rotateX(-52deg);
+}
+
+/* ---- slice: each line cut in three bands, the middle one pushed sideways (structural, still) ---- */
+:is(.ag[data-ct-up="txt-slice"] .ct-up, .ag[data-ct-down="txt-slice"] .ct-down) {
+    --a: calc(var(--ink-t) + (var(--ink-b) - var(--ink-t)) * 0.36);
+    --b: calc(var(--ink-t) + (var(--ink-b) - var(--ink-t)) * 0.64);
+    color: transparent;
+    -webkit-text-stroke-color: transparent;
+}
+
+:is(.ag[data-ct-up="txt-slice"] .ct-up, .ag[data-ct-down="txt-slice"] .ct-down)::before,
+:is(.ag[data-ct-up="txt-slice"] .ct-up, .ag[data-ct-down="txt-slice"] .ct-down)::after {
+    content: attr(data-text);
+}
+
+:is(.ag[data-ct-up="txt-slice"] .ct-up, .ag[data-ct-down="txt-slice"] .ct-down)::before {
+    clip-path: polygon(-10% -50%, 110% -50%, 110% var(--a), -10% var(--a), -10% var(--b), 110% var(--b), 110% 150%, -10% 150%);
+}
+
+:is(.ag[data-ct-up="txt-slice"] .ct-up, .ag[data-ct-down="txt-slice"] .ct-down)::after {
+    clip-path: polygon(-10% var(--a), 110% var(--a), 110% var(--b), -10% var(--b));
+    translate: -0.07em 0;
+}
+
+.ag[data-ct-up="txt-slice"] .ct-up::before,
+.ag[data-ct-up="txt-slice"] .ct-up::after {
+    -webkit-text-stroke-color: var(--bg);
+}
+
+.ag[data-ct-down="txt-slice"] .ct-down::before { color: var(--ink); }
+.ag[data-ct-down="txt-slice"] .ct-down::after { color: var(--or); translate: 0.07em 0; }
+
+/* ---- chrome / halftone: the gothic filled with a chrome gradient (sky, horizon, ground) lit in Sanctum's light; the
+   blocky printed in halftone dots inside its outline ---- */
+.ag[data-ct-up="txt-chrome"] .ct-up {
+    -webkit-text-stroke: 0.004em rgb(240 244 255 / 0.6);
+    background:
+        linear-gradient(to bottom, #fdfdff 0%, #c3cbe0 36%, #474c5a 49%, #0c0d11 52%, #6c7590 64%, #dfe5f2 84%, #a3acc1 100%) 0 var(--ink-t) / 100% calc(var(--ink-b) - var(--ink-t)) no-repeat,
+        #8e97ab;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 0.06em color-mix(in srgb, var(--ac) 35%, transparent));
+}
+
+.ag[data-ct-down="txt-chrome"] .ct-down {
+    color: transparent;
+    -webkit-text-stroke: 0.006em var(--ink);
+    background: radial-gradient(circle, var(--ink) 0 58%, transparent 64%) 0 0 / 0.036em 0.036em;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+/* ---- frost: a pane of frosted glass over a line, node corners, a streak of light; with both lines frosted, one pane
+   standing across the cut ---- */
+.ag:is([data-ct-up="txt-frost"], [data-ct-down="txt-frost"]) .ct-frost {
+    --top: var(--hi);
+    --bottom: var(--ink);
+    display: block;
+    left: 600px;
+    top: 424px;
+    width: 660px;
+    height: 232px;
+    -webkit-backdrop-filter: blur(10px) saturate(1.15);
+    backdrop-filter: blur(10px) saturate(1.15);
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.06) 0 50%, rgb(255 255 255 / 0.3) 50%);
+    box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.35),
+        0 30px 60px -30px rgb(0 0 0 / 0.35);
+}
+
+.ag:not([data-ct-down="txt-frost"]) .ct-frost {
+    --bottom: var(--hi);
+    height: 116px;
+    background: rgb(255 255 255 / 0.06);
+}
+
+.ag:not([data-ct-up="txt-frost"]) .ct-frost {
+    --top: var(--ink);
+    top: 540px;
+    height: 116px;
+    background: rgb(255 255 255 / 0.3);
+}
+
+.ct-frost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.2) 38%, transparent 47%, transparent 58%, rgb(255 255 255 / 0.1) 62%, transparent 66%);
+}
+
+.ct-frost i {
+    position: absolute;
+    inset: -4px;
+    background:
+        linear-gradient(var(--top), var(--top)) left top / 8px 8px no-repeat,
+        linear-gradient(var(--top), var(--top)) right top / 8px 8px no-repeat,
+        linear-gradient(var(--bottom), var(--bottom)) left bottom / 8px 8px no-repeat,
+        linear-gradient(var(--bottom), var(--bottom)) right bottom / 8px 8px no-repeat;
+}

@@ -1,0 +1,183 @@
+---
+import Page from "../astro/Page.astro";
+import GrainFilm from "../astro/GrainFilm.astro";
+import "@fontsource/cinzel/400.css";
+import "@fontsource/cinzel/600.css";
+import "../../styles/angel.css";
+import { COMPS, DEFAULT_COMP, DEFAULT_LOOK, parseLook } from "../../lib/angelComps";
+import CustomContrast from "./angel/CustomContrast.astro";
+import Layer02 from "./Layer02.astro";
+
+// Layer 01 on the live home page: Contrast only. The composition lab (/?a= switcher, other angel comps, techwear HUD
+// experiments) is archived on /designs (src/comps/layers/AngelLab.astro). Enter moves the camera forward, then fades
+// in Welcome Traveler and the About slab on this same scene. Go back reverses that.
+// The hero stays on screen (setupContrastFly).
+const look = parseLook(DEFAULT_LOOK);
+const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
+---
+
+<Page id="angel">
+    <div class="ag" data-comp={DEFAULT_COMP} data-type={look.type} data-accent={look.accent} data-flags={[...look.flags].join(" ")} data-ground={ground} data-ct-top={look.top} data-ct-up={look.txtUp} data-ct-down={look.txtDown} data-ct-bot={look.bot} data-ct-case={look.words ? "words" : "caps"}>
+        <h2 class="ag-title">Upload your mind, download my soul</h2>
+        <CustomContrast fly />
+        <div class="ct-dive-slot in-fade" style="--d:1.1s">
+            <i class="ct-dive-dots" aria-hidden="true"></i>
+            <button type="button" class="ct-dive"><span>Enter</span></button>
+        </div>
+        <button type="button" class="ct-back" hidden>Go back</button>
+        <div class="ct-arrive" hidden aria-hidden="true">
+            <div class="ct-arrive-copy">
+                <p class="ct-arrive-title" data-text="Welcome Traveler">Welcome Traveler</p>
+                <p class="ct-arrive-reflect" aria-hidden="true">Welcome Traveler</p>
+            </div>
+        </div>
+        {/* own layer: the title's difference blend stops a slab inside the same overlay from inverting the floor */}
+        <div class="ct-arrive-slab is-live" hidden>
+            <p class="ct-arrive-about" data-text="Designs">Designs</p>
+            <i class="ct-arrive-shadow" aria-hidden="true"></i>
+            <i class="ct-arrive-ghost" aria-hidden="true"></i>
+            <div class="ct-arrive-box">
+                <div class="ct-vn-copy">
+                    <div class="ct-vn-panel" data-panel="about" hidden>
+                        <p class="ct-arrive-note">
+                            Hi, I'm Zoli. I'm a software developer by trade who works on whatever I think is cool. I like creating websites
+                            with interesting visuals and unique styles. This little page adeptly named <span>SANCTUM</span> is
+                            where I experiment with my ideas and try out new aesthetics. This site is still heavily work in progress.
+                        </p>
+                    </div>
+                    <div class="ct-vn-panel ct-vn-designs" data-panel="designs">
+                        <button type="button" class="ct-icarus">Icarus</button>
+                    </div>
+                    <div class="ct-vn-panel" data-panel="projects" hidden>
+                        <p class="ct-arrive-note ct-vn-list">
+                            <a href="https://github.com/zolizoli727/BAdle_project" target="_blank" rel="noopener noreferrer">BAdle</a>
+                            {" "}- Worldle-like guessing game for Blue Archive<br />
+                            <a href="https://github.com/KPM7/dzpTorrent" target="_blank" rel="noopener noreferrer">dzpTorrent</a>
+                            {" "}- Torrent website, a group project
+                        </p>
+                        <p class="ct-arrive-note ct-vn-foot">
+                            <a href="https://github.com/zolizoli727" target="_blank" rel="noopener noreferrer">github.com/zolizoli727</a>
+                        </p>
+                    </div>
+                    <div class="ct-vn-panel" data-panel="system" hidden>
+                        <p class="ct-arrive-note">Film grain</p>
+                        <div class="ct-grain-opt" role="radiogroup" aria-label="Film grain">
+                            <button type="button" data-grain="tiles" aria-pressed="true">Pre-rendered</button>
+                            <button type="button" data-grain="live" aria-pressed="false">Live</button>
+                        </div>
+                        <p class="ct-arrive-note ct-vn-foot">Pre-rendered swaps three still tiles. Live is the old animated noise filter.</p>
+                    </div>
+                </div>
+                <i class="ct-vn-rule" aria-hidden="true"></i>
+                <div class="ct-vn-menu" role="tablist" aria-label="Text box">
+                    <button type="button" role="tab" aria-selected="true" data-panel="designs">Designs</button>
+                    <button type="button" role="tab" aria-selected="false" data-panel="about">About</button>
+                    <button type="button" role="tab" aria-selected="false" data-panel="projects">Projects</button>
+                    <button type="button" role="tab" aria-selected="false" data-panel="system">System</button>
+                </div>
+            </div>
+        </div>
+        <GrainFilm class="ag-grain" />
+    </div>
+    <Layer02 sanctum />
+</Page>
+
+<style>
+    /* the scene's name for screen readers; every word on screen is decoration */
+    .ag-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+</style>
+
+<script>
+    // Welcome Traveler, fitted to the same band the old header used: 80% of a full-width line.
+    const fitHeader = () => {
+        const line = document.querySelector<HTMLElement>(".ct-arrive-title");
+        if (!line) return;
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d")!;
+        ctx.font = "400 100px Cinzel";
+        const sampleW = ctx.measureText("Welcome Traveler").width;
+        if (sampleW <= 0) return;
+
+        const size = ((document.documentElement.clientWidth * 0.8) / sampleW) * 100;
+        line.style.fontSize = `${size}px`;
+        const reflect = document.querySelector<HTMLElement>(".ct-arrive-reflect");
+        if (reflect) reflect.style.fontSize = line.style.fontSize;
+
+        // line-height is 1, so the baseline sits above the line box. Stand the baseline on the horizon.
+        ctx.font = `400 ${size}px Cinzel`;
+        const metrics = ctx.measureText("WELCOME TRAVELER");
+        const baseline = (size - (metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent)) / 2 + metrics.fontBoundingBoxAscent;
+        const copy = document.querySelector<HTMLElement>(".ct-arrive-copy");
+        copy?.style.setProperty("--arrive-base", `${baseline.toFixed(2)}px`);
+        copy?.style.setProperty("--arrive-below", `${(size - baseline).toFixed(2)}px`);
+        copy?.style.setProperty("--arrive-ink", `${(baseline - metrics.actualBoundingBoxAscent).toFixed(2)}px`);
+        copy?.style.setProperty("--arrive-cap", `${metrics.actualBoundingBoxAscent.toFixed(2)}px`);
+        placeSlab();
+    };
+
+    // Keep About below the mirrored title, and keep the box inside the window.
+    const placeSlab = () => {
+        const live = document.querySelector<HTMLElement>(".ct-arrive-slab.is-live");
+        const about = live?.querySelector<HTMLElement>(".ct-arrive-about");
+        const copy = document.querySelector<HTMLElement>(".ct-arrive-copy");
+        if (!live || !about || !copy || live.hidden || live.offsetHeight === 0) return;
+        const cap = parseFloat(copy.style.getPropertyValue("--arrive-cap")) || 0;
+        const lift = Math.max(0, live.getBoundingClientRect().top - about.getBoundingClientRect().top);
+        const wanted = window.innerHeight / 2 + cap + 16 + lift - 40;
+        const maxTop = window.innerHeight - live.offsetHeight - 18;
+        live.style.top = `${Math.min(wanted, maxTop)}px`;
+    };
+
+    document.fonts.load("400 100px Cinzel").then(fitHeader);
+    addEventListener("resize", fitHeader);
+    const liveSlab = document.querySelector<HTMLElement>(".ct-arrive-slab.is-live");
+    if (liveSlab) new ResizeObserver(() => placeSlab()).observe(liveSlab);
+
+    const slab = document.querySelector<HTMLElement>(".ct-arrive-slab.is-live");
+    const title = slab?.querySelector<HTMLElement>(".ct-arrive-about");
+    const tabs = [...(slab?.querySelectorAll<HTMLButtonElement>(".ct-vn-menu [data-panel]") ?? [])];
+    const panels = [...(slab?.querySelectorAll<HTMLElement>(".ct-vn-panel") ?? [])];
+
+    const showPanel = (id: string) => {
+        const label = tabs.find((tab) => tab.dataset.panel === id)?.textContent?.trim() || "Designs";
+        if (title) {
+            title.textContent = label;
+            title.dataset.text = label;
+        }
+        for (const tab of tabs) tab.setAttribute("aria-selected", String(tab.dataset.panel === id));
+        for (const panel of panels) panel.hidden = panel.dataset.panel !== id;
+    };
+
+    for (const tab of tabs) {
+        tab.addEventListener("click", () => showPanel(tab.dataset.panel || "designs"));
+    }
+    document.querySelector(".ct-back")?.addEventListener("click", () => showPanel("designs"));
+
+    const GRAIN_KEY = "sanctum-grain";
+    const grainButtons = [...(slab?.querySelectorAll<HTMLButtonElement>(".ct-grain-opt [data-grain]") ?? [])];
+    const syncGrain = () => {
+        const mode = document.documentElement.dataset.grain === "live" ? "live" : "tiles";
+        for (const btn of grainButtons) btn.setAttribute("aria-pressed", String(btn.dataset.grain === mode));
+    };
+    for (const btn of grainButtons) {
+        btn.addEventListener("click", () => {
+            const mode = btn.dataset.grain === "live" ? "live" : "tiles";
+            document.documentElement.dataset.grain = mode;
+            try {
+                localStorage.setItem(GRAIN_KEY, mode);
+            } catch {
+                // storage unavailable: keep the choice for this visit
+            }
+            syncGrain();
+        });
+    }
+    syncGrain();
+</script>
