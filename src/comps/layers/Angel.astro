@@ -33,20 +33,23 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
         </div>
         {/* own layer: the title's difference blend stops a slab inside the same overlay from inverting the floor */}
         <div class="ct-arrive-slab is-live" hidden>
-            <p class="ct-arrive-about" data-text="Designs">Designs</p>
+            <p class="ct-arrive-about" data-text="About">About</p>
             <i class="ct-arrive-shadow" aria-hidden="true"></i>
             <i class="ct-arrive-ghost" aria-hidden="true"></i>
             <div class="ct-arrive-box">
                 <div class="ct-vn-copy">
-                    <div class="ct-vn-panel" data-panel="about" hidden>
+                    <div class="ct-vn-panel" data-panel="about">
                         <p class="ct-arrive-note">
                             Hi, I'm Zoli. I'm a software developer by trade who works on whatever I think is cool. I like creating websites
                             with interesting visuals and unique styles. This little page adeptly named <span>SANCTUM</span> is
                             where I experiment with my ideas and try out new aesthetics. This site is still heavily work in progress.
                         </p>
                     </div>
-                    <div class="ct-vn-panel ct-vn-designs" data-panel="designs">
-                        <button type="button" class="ct-icarus">Icarus</button>
+                    <div class="ct-vn-panel ct-vn-designs" data-panel="designs" hidden>
+                        <div class="ct-icarus-wrap">
+                            <span class="ct-icarus-notice" aria-live="polite">under reconstruction</span>
+                            <button type="button" class="ct-icarus">Icarus</button>
+                        </div>
                     </div>
                     <div class="ct-vn-panel" data-panel="projects" hidden>
                         <p class="ct-arrive-note ct-vn-list">
@@ -62,7 +65,8 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
                     <div class="ct-vn-panel" data-panel="system" hidden>
                         <p class="ct-arrive-note">Film grain</p>
                         <div class="ct-grain-opt" role="radiogroup" aria-label="Film grain">
-                            <button type="button" data-grain="tiles" aria-pressed="true">Pre-rendered</button>
+                            <button type="button" data-grain="off" aria-pressed="true">Off</button>
+                            <button type="button" data-grain="tiles" aria-pressed="false">Pre-rendered</button>
                             <button type="button" data-grain="live" aria-pressed="false">Live</button>
                         </div>
                         <p class="ct-arrive-note ct-vn-foot">Pre-rendered swaps three still tiles. Live is the old animated noise filter.</p>
@@ -70,10 +74,11 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
                 </div>
                 <i class="ct-vn-rule" aria-hidden="true"></i>
                 <div class="ct-vn-menu" role="tablist" aria-label="Text box">
-                    <button type="button" role="tab" aria-selected="true" data-panel="designs">Designs</button>
-                    <button type="button" role="tab" aria-selected="false" data-panel="about">About</button>
+                    <button type="button" role="tab" aria-selected="true" data-panel="about">About</button>
+                    <button type="button" role="tab" aria-selected="false" data-panel="designs">Designs</button>
                     <button type="button" role="tab" aria-selected="false" data-panel="projects">Projects</button>
                     <button type="button" role="tab" aria-selected="false" data-panel="system">System</button>
+                    <button type="button" role="tab" aria-selected="false" data-panel="exit">Exit</button>
                 </div>
             </div>
         </div>
@@ -147,7 +152,7 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
     const panels = [...(slab?.querySelectorAll<HTMLElement>(".ct-vn-panel") ?? [])];
 
     const showPanel = (id: string) => {
-        const label = tabs.find((tab) => tab.dataset.panel === id)?.textContent?.trim() || "Designs";
+        const label = tabs.find((tab) => tab.dataset.panel === id)?.textContent?.trim() || "About";
         if (title) {
             title.textContent = label;
             title.dataset.text = label;
@@ -156,20 +161,40 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
         for (const panel of panels) panel.hidden = panel.dataset.panel !== id;
     };
 
+    const playShutdown = () => {
+        if (document.body.classList.contains("is-shutdown")) return;
+        document.documentElement.classList.add("is-shutdown");
+        document.body.classList.add("is-shutdown");
+        const finish = () => document.body.classList.add("shutdown-done");
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            finish();
+            return;
+        }
+        document.body.addEventListener("animationend", finish, { once: true });
+    };
+
     for (const tab of tabs) {
-        tab.addEventListener("click", () => showPanel(tab.dataset.panel || "designs"));
+        tab.addEventListener("click", () => {
+            const id = tab.dataset.panel || "about";
+            if (id === "exit") {
+                playShutdown();
+                return;
+            }
+            showPanel(id);
+        });
     }
-    document.querySelector(".ct-back")?.addEventListener("click", () => showPanel("designs"));
+    document.querySelector(".ct-back")?.addEventListener("click", () => showPanel("about"));
 
     const GRAIN_KEY = "sanctum-grain";
+    const grainMode = (raw: string | null | undefined) => (raw === "live" || raw === "tiles" || raw === "off" ? raw : "off");
     const grainButtons = [...(slab?.querySelectorAll<HTMLButtonElement>(".ct-grain-opt [data-grain]") ?? [])];
     const syncGrain = () => {
-        const mode = document.documentElement.dataset.grain === "live" ? "live" : "tiles";
+        const mode = grainMode(document.documentElement.dataset.grain);
         for (const btn of grainButtons) btn.setAttribute("aria-pressed", String(btn.dataset.grain === mode));
     };
     for (const btn of grainButtons) {
         btn.addEventListener("click", () => {
-            const mode = btn.dataset.grain === "live" ? "live" : "tiles";
+            const mode = grainMode(btn.dataset.grain);
             document.documentElement.dataset.grain = mode;
             try {
                 localStorage.setItem(GRAIN_KEY, mode);

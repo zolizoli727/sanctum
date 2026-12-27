@@ -340,8 +340,9 @@ export function setupContrastFly(root: HTMLElement) {
             }
         }
         if (arriveSlab) {
-            arriveSlab.style.opacity = String(1 - fade);
-            arriveSlab.style.translate = `0 ${(32 * fade).toFixed(2)}px`;
+            arriveSlab.style.setProperty("--arrive", String(1 - fade));
+            arriveSlab.style.translate = `0 ${(36 * fade).toFixed(2)}px`;
+            if (fade >= 1) arriveSlab.hidden = true;
         }
         for (const el of eclipse) {
             el.style.transform = `scale(${(1 - t).toFixed(4)})`;
@@ -367,14 +368,12 @@ export function setupContrastFly(root: HTMLElement) {
             }
         }
         if (arriveSlab) {
+            arriveSlab.hidden = false;
+            arriveSlab.classList.remove("is-leaving");
             arriveSlab.style.opacity = "";
             arriveSlab.style.translate = "";
-            const box = arriveSlab.querySelector<HTMLElement>(".ct-arrive-box");
-            if (box) {
-                box.style.backdropFilter = "";
-                box.style.webkitBackdropFilter = "";
-                box.style.background = "";
-            }
+            arriveSlab.style.removeProperty("--arrive");
+            arriveSlab.style.pointerEvents = "";
         }
         for (const el of eclipse) {
             el.style.transform = "";
@@ -834,42 +833,16 @@ export function setupContrastFly(root: HTMLElement) {
 
     icarus?.addEventListener("click", () => {
         if (flying || icarusOpen || !arrivalShown) return;
-        flying = true;
-        back.disabled = true;
-        if (arriveSlab) {
-            arriveSlab.style.pointerEvents = "none";
-            // Opacity below 1 drops the invert backdrop, which flashes the box pale. Hold the dark fill, then fade.
-            const box = arriveSlab.querySelector<HTMLElement>(".ct-arrive-box");
-            if (box) {
-                box.style.backdropFilter = "none";
-                box.style.webkitBackdropFilter = "none";
-                box.style.background = "rgb(12, 12, 14)";
-            }
-        }
-        const finish = () => {
-            setDrop(1);
-            // Leave the emptied contrast scene up for a beat before Icarus builds in.
-            icarusHold = window.setTimeout(() => {
-                icarusHold = 0;
-                showIcarus();
-                flying = false;
-            }, 1000);
-        };
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            finish();
-            return;
-        }
-        const started = performance.now();
-        const tick = (now: number) => {
-            const t = Math.min(1, (now - started) / DROP_MS);
-            setDrop(easeIn(t), t);
-            if (t < 1) {
-                requestAnimationFrame(tick);
-                return;
-            }
-            finish();
-        };
-        requestAnimationFrame(tick);
+        const notice = icarus.parentElement?.querySelector<HTMLElement>(".ct-icarus-notice");
+        icarus.classList.remove("is-shaking");
+        notice?.classList.remove("is-active");
+        void icarus.offsetWidth;
+        icarus.classList.add("is-shaking");
+        notice?.classList.add("is-active");
+        window.setTimeout(() => {
+            icarus.classList.remove("is-shaking");
+            notice?.classList.remove("is-active");
+        }, 2400);
     });
 }
 

@@ -349,6 +349,14 @@ html[data-grain="live"] .ag-grain {
     animation: ag-grain 0.6s steps(3) infinite;
 }
 
+html[data-grain="off"] .ag-grain,
+html[data-grain="off"] .ct-grain,
+html[data-grain="off"] .l02-place-grain,
+html[data-grain="off"] .l02-grain,
+html[data-grain="off"] .ct-arrive-chip .ct-arrive-box::before {
+    display: none;
+}
+
 /* on light grounds the grain darkens instead of lightening */
 .ag[data-ground="light"] .ag-grain {
     --grain: 0.2;

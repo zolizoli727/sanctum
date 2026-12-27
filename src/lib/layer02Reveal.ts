@@ -105,12 +105,13 @@ export function setupLayer02Reveal() {
         .fromTo(echoes[1], fall, land, 1.35)
         .fromTo(figure, fall, land, 1.8);
     // the red and cyan copies land a hair later and slip into place sideways, like a glitch settling
+    const splitOpacity = page.querySelector(".l02.is-sanctum") ? 0.28 : 0.5;
     splits.forEach((img) => {
         const shift = Number(img.dataset.shift ?? 1);
         tl.fromTo(
             img,
             { yPercent: -140, xPercent: shift * 2, opacity: 0 },
-            { yPercent: 0, xPercent: 0, opacity: 0.5, duration: 1.0, ease: "power3.out" },
+            { yPercent: 0, xPercent: 0, opacity: splitOpacity, duration: 1.0, ease: "power3.out" },
             1.9,
         );
     });

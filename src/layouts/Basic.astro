@@ -4,7 +4,7 @@ import "../styles/global.css";
 const { title = "Sanctum" } = Astro.props;
 ---
 
-<html lang="en" data-grain="tiles">
+<html lang="en" data-grain="off">
     <head>
         <meta charset="utf-8" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -13,9 +13,11 @@ const { title = "Sanctum" } = Astro.props;
         <title>{title}</title>
         <script is:inline>
             try {
-                document.documentElement.dataset.grain = localStorage.getItem("sanctum-grain") === "live" ? "live" : "tiles";
+                const mode = localStorage.getItem("sanctum-grain");
+                document.documentElement.dataset.grain =
+                    mode === "live" || mode === "tiles" || mode === "off" ? mode : "off";
             } catch (e) {
-                document.documentElement.dataset.grain = "tiles";
+                document.documentElement.dataset.grain = "off";
             }
         </script>
     </head>

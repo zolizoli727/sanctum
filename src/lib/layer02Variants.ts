@@ -5,7 +5,7 @@
 // Home Icarus (Angel.astro) uses a fixed set and has no panel. The archive page on /designs still reads `?v=`
 // and shows the panel. With no `?v=` on /designs nothing changes: the page looks exactly like the plain version.
 
-const HOME_ICARUS = ["bigtype", "ringtext", "rose", "orbit", "bigside"];
+const HOME_ICARUS = ["bigtype", "orbit", "bigside"];
 
 const VARIANTS: Record<string, string> = {
     grain: "film grain over the page",
@@ -35,10 +35,8 @@ const VARIANTS: Record<string, string> = {
     halftone: "a halftone dot gradient from the top-right corner",
     rider: "a sparkle riding the orbit (needs orbit)",
     orbit2: "a second dashed ring around the echoes",
-    ringtext: "a line of small text running around the orbit",
     maze: "Daedalus' labyrinth, faint, fading toward the figure",
     stars: "two hairline constellations in the sky",
-    rose: "gothic rose window behind the figure",
 };
 
 const PRESETS: Record<string, string[]> = {
@@ -51,7 +49,6 @@ const PRESETS: Record<string, string[]> = {
     "L orbit+sky": ["grain", "bigtype", "orbit", "orbit2", "sparkles", "rider", "dither-sky"],
     "M ghosts": ["grain", "bigtype", "orbit", "rider", "dither-echo", "stars"],
     "N labyrinth": ["grain", "bigtype", "orbit", "sparkles", "maze"],
-    "O halftone": ["grain", "bigtype", "orbit", "halftone", "ringtext"],
     "P orbit+lines": ["grain", "bigtype", "orbit", "sparkles", "rider", "lines", "dither-halo"],
     "I signal": ["grain", "bigline", "lines", "bars", "bloom"],
     "J specimen": ["grain", "bigside", "spill", "focus", "invert"],

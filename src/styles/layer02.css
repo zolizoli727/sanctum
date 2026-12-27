@@ -282,17 +282,20 @@
 .l02-grain,
 .l02-place-grain {
     position: absolute;
-    inset: 0;
     z-index: 20;
     pointer-events: none;
 }
 
+/* archive grain stays on the page box; home Icarus overshoots like Sanctum's .ag-grain so the live flicker
+   cannot flash a viewport-sized rectangle at the window's edge */
 .l02-grain {
+    inset: 0;
     opacity: 0.32;
     mix-blend-mode: overlay;
 }
 
 .l02-place-grain {
+    inset: -10%;
     opacity: 0.11;
     mix-blend-mode: screen;
 }
@@ -309,8 +312,8 @@ html[data-grain="live"] .l02-grain {
 }
 
 @keyframes l02-grain-shift {
-    33% { translate: -3% 2%; }
-    66% { translate: 2% -3%; }
+    33% { background-position: -70px 40px; }
+    66% { background-position: 50px -60px; }
 }
 
 /* ---- the job boxes: a copy of the stage's box that is not a stacking context, so blends reach the page ---- */
@@ -560,78 +563,8 @@ html[data-grain="live"] .l02-grain {
 .l02[data-v~="maze"] .l02-v-maze,
 .l02[data-v~="stars"] .l02-v-stars,
 .l02[data-v~="orbit2"] .l02-v-orbit2,
-.l02[data-v~="ringtext"] .l02-v-ringtext,
-.l02[data-v~="rider"] .l02-v-rider,
-.l02[data-v~="rose"] .l02-v-rose {
+.l02[data-v~="rider"] .l02-v-rider {
     display: block;
-}
-
-/* archive rose window: glass lit from behind, sharp tracery over a bloomed copy, turning very slowly */
-.l02-rose {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.3;
-}
-
-.l02-rose-glass {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    background:
-        radial-gradient(circle closest-side, rgb(8 12 28 / 0.1), rgb(8 12 28 / 0.06) 42%, rgb(8 12 28 / 0.02) 88%, transparent 100%),
-        repeating-conic-gradient(from 7.5deg, rgb(8 12 28 / 0.08) 0 15deg, transparent 15deg 30deg);
-}
-
-.l02-rose-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-}
-
-.l02-rose-svg * {
-    fill: none;
-    vector-effect: non-scaling-stroke;
-}
-
-.l02-rose-sharp {
-    stroke: rgba(8, 12, 28, 0.45);
-    stroke-width: 1.1;
-}
-
-.l02-rose-bloom {
-    stroke: rgba(40, 60, 120, 0.5);
-    stroke-width: 2;
-    opacity: 0.16;
-    filter: blur(5px);
-}
-
-.l02-rose-glass,
-.l02-rose-spin {
-    animation: l02-rose-spin 600s linear infinite;
-}
-
-.l02-rose-glass {
-    transform-origin: center;
-}
-
-.l02-rose-spin {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-}
-
-@keyframes l02-rose-spin {
-    to { rotate: 1turn; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .l02-rose-glass,
-    .l02-rose-spin {
-        animation: none;
-    }
 }
 
 /* the dither canvases are tiny (one pixel per dither cell) and scaled up without smoothing, so the squares stay sharp */
@@ -669,11 +602,6 @@ html[data-grain="live"] .l02-grain {
     fill: rgb(60, 100, 190);
 }
 
-.l02-ringtext text {
-    font: 22px ui-monospace, monospace;
-    letter-spacing: 6px;
-    fill: rgba(8, 12, 28, 0.55);
-}
 
 /* Home: Icarus opens over Sanctum after the eclipse flight. The drafting grid stays on /designs. */
 .l02-place {
@@ -706,7 +634,7 @@ html[data-grain="live"] .l02-grain {
 }
 
 .l02.is-sanctum .l02-sanctum-bg {
-    display: none; /* the contrast scene already carries the Sanctum ground and stars */
+    display: block;
 }
 
 /* Sanctum's backdrop from the archive: two faint stars, a glow in the middle, and the sparkle-cornered frame */
@@ -737,15 +665,16 @@ html[data-grain="live"] .l02-grain {
 
 .l02-sanctum-glow {
     position: absolute;
-    left: 260px;
-    top: -110px;
-    width: 1400px;
-    height: 1300px;
-    background: radial-gradient(closest-side, color-mix(in srgb, #b4c6ff 22%, transparent), transparent);
+    left: 50%;
+    top: 46%;
+    width: 1280px;
+    height: 980px;
+    margin: -490px 0 0 -640px;
+    background: radial-gradient(closest-side, rgb(180 198 255 / 0.16), rgb(180 198 255 / 0.05) 42%, transparent 72%);
 }
 
 .l02-sanctum-star {
-    fill: rgba(255, 255, 255, 0.035);
+    fill: rgba(255, 255, 255, 0.045);
 }
 
 .l02-sanctum-line {
@@ -766,13 +695,6 @@ html[data-grain="live"] .l02-grain {
     pointer-events: none;
 }
 
-.l02-sanctum-border svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-}
-
 .l02-sanctum-ink {
     fill: #e9e9ee;
 }
@@ -783,17 +705,14 @@ html[data-grain="live"] .l02-grain {
 
 .l02.is-sanctum .l02-back {
     z-index: 1;
-    clip-path: inset(calc(48px * var(--fs)));
 }
 
 .l02.is-sanctum .l02-sanctum-border {
-    /* same box as .ct-edge-line: 48px in, in stage scale, on the window */
-    top: calc(48px * var(--fs));
-    left: calc(48px * var(--fs));
-    right: calc(48px * var(--fs));
-    bottom: calc(48px * var(--fs));
+    /* same window box as .ct-edge, so the swap at Icarus does not jump */
+    inset: 0;
     height: auto;
-    z-index: 2;
+    z-index: 2; /* under the stage, so the flower bed covers the bottom of the frame */
+    --hi: #e9e9ee;
 }
 
 .l02.is-sanctum .l02-stage,
@@ -801,13 +720,34 @@ html[data-grain="live"] .l02-grain {
     z-index: 3;
 }
 
+/* paper-and-grid drop shadow; on Sanctum the bed sits on black, so a cool rim instead */
+.l02.is-sanctum .l02-flowers {
+    filter: drop-shadow(0 0 0.28cqw rgb(180 198 255 / 0.28)) drop-shadow(0 0 0.9cqw rgb(180 198 255 / 0.12));
+}
+
+/* archive echoes are solid blue cutouts for the light grid; on Sanctum they read as pale ghosts */
+.l02.is-sanctum .l02-echo {
+    filter: grayscale(1) brightness(2.05) opacity(0.38);
+}
+
+.l02.is-sanctum .l02-split {
+    opacity: 0.28;
+    filter: grayscale(1) brightness(1.35);
+}
+
+/* the bottom-right sparkle sits on the giant ICARUS; move it off the letter */
+.l02.is-sanctum .l02-sanctum-border .ct-edge-star.is-br {
+    bottom: calc(var(--in) + 78px * var(--fs));
+    right: calc(var(--in) + 118px * var(--fs));
+}
+
 body.is-icarus .ag-grain,
 body.is-icarus .ct-grain {
     display: none;
 }
 
-body.is-icarus .ct-edge {
-    visibility: hidden; /* the Icarus sanctum border sits above the rose instead, so it is not seen through it */
+body.is-icarus .ag .ct-edge {
+    visibility: hidden;
 }
 
 .l02.is-sanctum .l02-sanctum-bg {
@@ -852,8 +792,7 @@ body.is-icarus .ct-edge {
     stroke: rgba(233, 233, 238, 0.32);
 }
 
-.l02.is-sanctum .l02-lines text,
-.l02.is-sanctum .l02-ringtext text {
+.l02.is-sanctum .l02-lines text {
     fill: rgba(233, 233, 238, 0.62);
 }
 
@@ -863,20 +802,6 @@ body.is-icarus .ct-edge {
     fill: #e9e9ee;
 }
 
-.l02.is-sanctum .l02-rose-glass {
-    background:
-        radial-gradient(circle closest-side, rgb(240 244 255 / 0.06), color-mix(in srgb, #b4c6ff 5%, transparent) 42%, color-mix(in srgb, #b4c6ff 2%, transparent) 88%, transparent 100%),
-        repeating-conic-gradient(from 7.5deg, color-mix(in srgb, #b4c6ff 3%, transparent) 0 15deg, transparent 15deg 30deg);
-}
-
-.l02.is-sanctum .l02-rose-sharp {
-    stroke: rgb(233 233 238 / 0.5);
-}
-
-.l02.is-sanctum .l02-rose-bloom {
-    stroke: color-mix(in srgb, #b4c6ff 80%, white);
-    opacity: 0.16;
-}
 
 .l02.is-sanctum .l02-vline {
     border-color: #e9e9ee;

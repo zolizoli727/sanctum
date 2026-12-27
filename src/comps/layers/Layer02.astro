@@ -142,11 +142,6 @@ for (let y = 300; y < 1200; y += 16) {
     }
 }
 
-// "ringtext": the path the text runs along (a full ellipse, a little outside the orbit's dashed ring)
-const ring = { rx: orbit.rx + 120, ry: orbit.ry + 52 };
-const ringPath = `M ${orbit.cx - ring.rx} ${orbit.cy} A ${ring.rx} ${ring.ry} 0 1 1 ${orbit.cx + ring.rx} ${orbit.cy} A ${ring.rx} ${ring.ry} 0 1 1 ${orbit.cx - ring.rx} ${orbit.cy}`;
-const ringWords = "LAYER 02 · ICARUS · MXXVXX · LAPSUS · ".repeat(6);
-
 // "maze": Daedalus' labyrinth as a faint hairline maze (a depth-first maze on a 48px grid, fixed seed), faded out
 // toward the figure by a mask
 const MAZE = { cell: 48, x: 49, y: 49, cols: 51, rows: 28 };
@@ -194,29 +189,6 @@ const mazePath = (() => {
     return d;
 })();
 
-// "rose": the archive gothic rose window, centred on Icarus (geometry around 0,0, then translated)
-const TAU = Math.PI * 2;
-const ROSE = { x: figure.x + figure.w / 2, y: figure.y + figure.h / 2, r: 960 };
-const roseAt = (n: number, rad: number, off = 0) =>
-    Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * TAU + off;
-        return { x: rad * Math.cos(a), y: rad * Math.sin(a) };
-    });
-const roseCircles = [
-    { x: 0, y: 0, r: ROSE.r },
-    { x: 0, y: 0, r: ROSE.r - 16 },
-    { x: 0, y: 0, r: ROSE.r * 0.24 },
-    ...roseAt(12, ROSE.r * 0.6).map((p) => ({ ...p, r: ROSE.r * 0.3 })),
-    ...roseAt(24, ROSE.r * 0.9, TAU / 48).map((p) => ({ ...p, r: ROSE.r * 0.055 })),
-    ...roseAt(6, ROSE.r * 0.13).map((p) => ({ ...p, r: ROSE.r * 0.1 })),
-];
-const roseSpokes = roseAt(24, 1)
-    .map(({ x, y }) => {
-        const { r } = ROSE;
-        return `M${(x * r * 0.24).toFixed(1)} ${(y * r * 0.24).toFixed(1)}L${(x * (r - 16)).toFixed(1)} ${(y * (r - 16)).toFixed(1)}`;
-    })
-    .join("");
-
 // "focus": camera-viewfinder corners around the dotted panel
 const F = { pad: 48, arm: 80 };
 const focusCorners = [
@@ -244,12 +216,14 @@ const focusCorners = [
             </div>
         )}
         {sanctum && (
-            <div class="l02-sanctum-border" aria-hidden="true">
-                <svg viewBox="0 0 2462 1342" preserveAspectRatio="none">
-                    <rect class="l02-sanctum-line" x="0.5" y="0.5" width="2461" height="1341"></rect>
-                    <path class="l02-sanctum-ink" d={[[0, 0], [2462, 0], [0, 1342], [2462, 1342]].map(([x, y]) => sparkle(x, y, 30)).join("")}></path>
-                    <path class="l02-sanctum-ink" d={sparkle(0, 671, 15) + sparkle(2462, 671, 15) + sparkle(1231, 0, 15)}></path>
-                </svg>
+            <div class="l02-sanctum-border ct-edge" style="--drop: 1" aria-hidden="true">
+                <svg class="ct-edge-line"><rect></rect></svg>
+                <svg class="ct-edge-line is-mirror"><rect></rect></svg>
+                {["is-tl", "is-tr", "is-bl", "is-br", "is-top", "is-bot", "is-l", "is-r", "is-ml", "is-mr"].map((at) => (
+                    <svg class={`ct-edge-star ${at}`} viewBox="-22 -22 44 44">
+                        <path d={sparkle(0, 0, 22)}></path>
+                    </svg>
+                ))}
             </div>
         )}
 
@@ -267,29 +241,6 @@ const focusCorners = [
                     ))
                 }
             </svg>
-            {/* VARIANT "rose": gothic rose window, covering most of the stage */}
-            <div class="l02-layer l02-v l02-v-rose" data-part="vdeco">
-                <div class="l02-rose">
-                    <div
-                        class="l02-rose-glass"
-                        style={`left:${pct(ROSE.x - ROSE.r, STAGE.w)};top:${pct(ROSE.y - ROSE.r, STAGE.h)};width:${pct(ROSE.r * 2, STAGE.w)};height:${pct(ROSE.r * 2, STAGE.h)};`}
-                    />
-                    <svg class="l02-rose-svg" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
-                        <g transform={`translate(${ROSE.x} ${ROSE.y})`}>
-                            <g class="l02-rose-spin">
-                                {
-                                    (["bloom", "sharp"] as const).map((tone) => (
-                                        <g class={`l02-rose-${tone}`}>
-                                            {roseCircles.map((c) => <circle cx={c.x} cy={c.y} r={c.r} />)}
-                                            <path d={roseSpokes}></path>
-                                        </g>
-                                    ))
-                                }
-                            </g>
-                        </g>
-                    </svg>
-                </div>
-            </div>
         </div>
 
         <!-- The black frame and the two corner texts (at the end of this file) are pinned to the window's edges instead of
@@ -320,7 +271,7 @@ const focusCorners = [
             </div>
 
             <!-- clipped to the inside of the frame: everything in here (also while it falls in or sways) never shows outside it -->
-            <div class="l02-layer l02-figure-group" style={`clip-path:${frameClip};`}>
+            <div class="l02-layer l02-figure-group" style={`clip-path:${sanctum ? "inset(calc(48px * var(--fs)))" : frameClip};`}>
                 {/* VARIANTS "dither-sky", "dither-halo", "halftone": pixel / dot fields drawn by src/lib/layer02Dither.ts */}
                 <canvas class="l02-layer l02-v l02-v-dither-sky l02-dither" data-field="sky" data-part="vdeco"></canvas>
                 <canvas class="l02-layer l02-v l02-v-dither-halo l02-dither" data-field="halo" data-part="vdeco"></canvas>
@@ -343,14 +294,6 @@ const focusCorners = [
                 {/* VARIANT "orbit2": a second dashed ring around the echoes */}
                 <svg class="l02-layer l02-v l02-v-orbit2 l02-orbit" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
                     <ellipse class="l02-orbit-dash" cx={orbit2.cx} cy={orbit2.cy} rx={orbit2.rx} ry={orbit2.ry} transform={`rotate(${orbit2.tilt} ${orbit2.cx} ${orbit2.cy})`} data-part="vdeco" />
-                </svg>
-
-                {/* VARIANT "ringtext": a line of small text running around the orbit, creeping slowly */}
-                <svg class="l02-layer l02-v l02-v-ringtext l02-ringtext" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false" data-part="vdeco">
-                    <g transform={orbitTurn}>
-                        <path id="l02-ring-path" d={ringPath} fill="none"></path>
-                        <text><textPath href="#l02-ring-path" startOffset="0">{ringWords}</textPath></text>
-                    </g>
                 </svg>
 
                 {/* VARIANT "bigtype" / "bigline": a giant pale word behind everything, cut off by the flowers */}

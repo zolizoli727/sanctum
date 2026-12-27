@@ -583,6 +583,33 @@ html[data-grain="live"] .ct-grain {
     min-height: 100%;
 }
 
+.ct-icarus-wrap {
+    position: relative;
+}
+
+.ct-icarus-notice {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 12px);
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    color: rgb(233 233 238 / 0.72);
+    font: 400 clamp(11px, 0.8vw, 13px) / 1 "UbuntuMono", ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.ct-icarus-notice.is-active {
+    animation: ct-icarus-notice 2.4s ease-out both;
+}
+
+@keyframes ct-icarus-notice {
+    0% { opacity: 0; transform: translate(-50%, 8px); }
+    18% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -22px); }
+}
+
 .ct-icarus {
     margin: 0;
     padding: 14px 18px;
@@ -598,6 +625,38 @@ html[data-grain="live"] .ct-grain {
 
 .ct-arrive-slab.is-in .ct-icarus {
     opacity: 1;
+}
+
+.ct-icarus.is-shaking {
+    animation: ct-icarus-shake 420ms cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes ct-icarus-shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(3px); }
+    30%, 50%, 70% { transform: translateX(-5px); }
+    40%, 60% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ct-icarus-notice.is-active {
+        animation-duration: 1ms;
+    }
+
+    .ct-icarus.is-shaking {
+        animation: none;
+    }
+}
+
+/* Icarus click: fade the copy, keep the invert glass until the slab is hidden (opacity on the box would drop the backdrop). */
+.ct-arrive-slab.is-leaving .ct-arrive-about,
+.ct-arrive-slab.is-leaving .ct-arrive-note,
+.ct-arrive-slab.is-leaving .ct-arrive-shadow,
+.ct-arrive-slab.is-leaving .ct-arrive-ghost,
+.ct-arrive-slab.is-leaving .ct-vn-rule,
+.ct-arrive-slab.is-leaving .ct-vn-menu,
+.ct-arrive-slab.is-leaving .ct-icarus {
+    opacity: var(--arrive, 0);
 }
 
 .ct-icarus:hover,
@@ -616,13 +675,23 @@ html[data-grain="live"] .ct-grain {
     align-self: stretch;
 }
 
+.ct-vn-panel[data-panel="projects"]:not([hidden]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+}
+
 .ct-vn-list {
-    text-align: left;
+    text-align: center;
 }
 
 .ct-vn-foot {
     margin-top: 1.1em;
-    text-align: left;
+    text-align: center;
 }
 
 .ct-vn-rule {
