@@ -23,5 +23,8 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
+# Extracted source comments
+/comments.txt
+
 # Claude Code local files (preview config, settings)
 .claude/

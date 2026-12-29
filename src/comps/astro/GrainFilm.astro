@@ -1,12 +1,9 @@
 ---
-// Three still noise tiles. CSS swaps them; html[data-grain="live"] falls back to the old feTurbulence overlay;
-// html[data-grain="off"] hides the layer.
+
 interface Props {
     class?: string;
 }
 const { class: className } = Astro.props;
 ---
 
-<div class:list={["grain-film", className]} aria-hidden="true">
-    <i></i><i></i><i></i>
-</div>
+<div class:list={["grain-film", className]} aria-hidden="true"></div>

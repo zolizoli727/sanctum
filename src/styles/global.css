@@ -1,9 +1,4 @@
-/* The drafting grid behind every scene: the user's own Photoshop pattern (Downloads/photoshop/hero/pattern temp.psd,
-   exported as major.png + minor.png: squares split 5 x 5 by fainter lines, the first lines at 0 0), at 200%, the way
-   the user placed it in angel.psd ("light grid"; the same grid as the Original's and 727's): 160px squares, 32px
-   minor squares. Fixed to the window so the lines line up from one scene to the next.
-   Use it as a background layer: `background: var(--grid-dark), <the scene's own background>;` on light scenes,
-   var(--grid-light) on dark ones (white, at the Original's strength). */
+
 :root {
     --grid-dark:
         linear-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px) 0 0 / 160px 160px fixed,
@@ -23,8 +18,7 @@ html {
     cursor: url(/images/cursor.png), auto;
 }
 
-/* Arriving from the terminal intro opened on its own: the intro ended on a fully white screen, so start white and
-   fade into the page. (Basic.astro adds the "from-intro" class to <html> only in that case.) */
+
 html.from-intro body::before {
     content: "";
     position: fixed;
@@ -46,8 +40,7 @@ html.from-intro body::before {
     }
 }
 
-/* First-time visitor: from the moment the page starts until the intro layer (src/lib/introOverlay.ts) exists,
-   hide the home page behind a solid cover in the terminal loader's colour, so it never flashes. */
+
 html.intro-pending::before {
     content: "";
     position: fixed;
@@ -56,13 +49,12 @@ html.intro-pending::before {
     background: #0a0a0a;
 }
 
-/* browsers give <body> an 8px margin by default, which showed as a black strip around the nav. (The site's nav is
-   .site-nav, so a <nav> inside a page, like the landing page's section index, keeps its own styles.) */
+
 body {
     margin: 0;
 }
 
-/* Floats over the pages (fixed takes it out of the layout), so every page is exactly one screen tall. */
+
 .site-nav {
     position: fixed;
     top: 0;
@@ -74,8 +66,7 @@ body {
     padding: 0;
 }
 
-/* With a mouse the nav slides away and comes back when the cursor goes to the top of the window (src/lib/navReveal.ts
-   adds "is-visible"). Tabbing onto a link also shows it. On touch screens there is no hover, so it stays visible. */
+
 @media (hover: hover) and (pointer: fine) {
     .site-nav {
         transform: translateY(-100%);
@@ -94,7 +85,7 @@ body {
     }
 }
 
-/* the link of the page that is in view (set by src/lib/pages.ts) */
+
 .site-nav a[aria-current="true"],
 .site-nav a[aria-current="page"] {
     text-decoration: underline;

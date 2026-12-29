@@ -1,18 +1,6 @@
-/* "Upload Your Mind :: Download My Soul": shared look for Contrast on the home page (src/comps/layers/Angel.astro)
-   and the archived composition lab on /designs (AngelLab.astro). Each composition (src/comps/layers/angel/*.astro,
-   styles in src/styles/angel/*.css) is drawn on a 1920x1080 stage in plain pixels, like a Photoshop canvas, and the
-   stage is scaled to fit the window. This file holds what all of them share: fonts, the stage, the angel unit, the
-   entrance animations and the switches (composition, headline font, accent, grain...) that src/lib/angel.ts sets as
-   attributes on .ag. */
 
-/* ---- fonts ----
-   Open licence (OFL): Pirata One, Unifraktur Maguntia + Cook, Texturina, Jacquard 24, Jacquarda Bastarda 9, Tektur,
-   Xanmono, Bodoni Moda, Shippori Mincho, plus the Fontsource ones imported in Angel.astro (Instrument Serif, Anton,
-   Unbounded, Cinzel, Inter, JetBrains Mono).
-   Pian45 (free for personal use): Condens, Nexus, One Step, Sublimation, Dreamera, Urban Block, Hunting Fishing,
-   Black Spirit, Chunky Stacked.
-   Licence not stated in the file (check before publishing): Vatora, Create Future, Elons, Heroic.
-   All subset to Latin with fontTools. */
+
+
 @font-face { font-family: "Condens"; src: url("/fonts/Condens.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "PirataOne-Regular"; src: url("/fonts/PirataOne-Regular.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "UnifrakturMaguntia"; src: url("/fonts/UnifrakturMaguntia.woff2") format("woff2"); font-display: swap; }
@@ -31,35 +19,35 @@
 @font-face { font-family: "CreateFuture"; src: url("/fonts/CreateFuture.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Elons"; src: url("/fonts/Elons.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Heroic"; src: url("/fonts/Heroic.woff2") format("woff2"); font-display: swap; }
-/* the techwear set also uses the hero's fonts (declared again here so the lab works without the hero) */
+
 @font-face { font-family: "UbuntuMono"; src: url("/fonts/UbuntuMono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "VT323-Regular"; src: url("/fonts/VT323-Regular.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Sublimation"; src: url("/fonts/Sublimation.woff2") format("woff2"); font-display: swap; }
-/* Pian45 (personal use), for 727's bottom line (the "bottom font" switch) */
+
 @font-face { font-family: "UrbanBlock"; src: url("/fonts/UrbanBlock.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "HuntingFishing"; src: url("/fonts/HuntingFishing.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "BlackSpirit"; src: url("/fonts/BlackSpirit.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "ChunkyStacked"; src: url("/fonts/ChunkyStacked.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Dreamera-Regular"; src: url("/fonts/Dreamera-Regular.woff2") format("woff2"); font-display: swap; }
 
-/* an angle that can be animated smoothly (slow rotations of conic gradients) */
+
 @property --ag-turn {
     syntax: "<angle>";
     inherits: true;
     initial-value: 0deg;
 }
 
-/* ---- the scene and its stage ---- */
+
 .ag {
     --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
     position: relative;
     height: 100dvh;
     overflow: hidden;
     background: #000;
-    container-type: size; /* the stage measures the scene with cqw / cqh */
+    container-type: size; 
 }
 
-/* one composition; only the active one is shown (src/lib/angel.ts toggles `hidden`) */
+
 .ag-comp {
     position: absolute;
     inset: 0;
@@ -72,16 +60,14 @@
     display: none;
 }
 
-/* SVG filter definitions (Angel.astro): out of the layout, but not display:none, or the filters stop working */
+
 .ag-defs {
     position: absolute;
     width: 0;
     height: 0;
 }
 
-/* The 1920x1080 canvas, scaled to fit inside the window and centred. tan(atan2(a, b)) is a / b as a plain number,
-   which is the only way CSS can divide two lengths into a scale factor. Whatever reaches past the canvas edges shows
-   in the margins, so backgrounds bleed (.ag-bleed) instead of stopping at the canvas. */
+
 .ag-stage {
     position: absolute;
     left: 50%;
@@ -96,8 +82,7 @@
     position: absolute;
 }
 
-/* The ground, painted inside the stage so blend modes in the stage can see it (the scaled stage is its own
-   compositing group: anything painted outside it is invisible to mix-blend-mode inside it). */
+
 .ag-bleed {
     inset: -2600px;
     background: var(--bg, #000);
@@ -110,12 +95,11 @@
     overflow: visible;
 }
 
-/* ---- the angel unit (AngelUnit.astro). Positions are fractions of the PSD layer (892 wide), as container units, so
-   the box and the glitched face stay locked to the photo at any size. ---- */
+
 .ag-unit {
     position: absolute;
     aspect-ratio: 892 / 1116;
-    container-type: inline-size; /* also isolates it, so the Difference box only inverts the angel */
+    container-type: inline-size; 
 }
 
 .ag-unit > * {
@@ -129,7 +113,7 @@
     height: 100%;
 }
 
-/* white + Difference = invert; masked by the photo itself (lined up), like the clipped layer in the PSD */
+
 .ag-unit-box {
     left: 24.552cqw;
     top: 26.233cqw;
@@ -151,9 +135,7 @@
     height: 36.099cqw;
 }
 
-/* ---- entrance animations: they run once, when the scene is first on screen (.is-in, from src/lib/angel.ts),
-   and again when the composition changes. Small moves, per the "subtle"
-   note. --d delays one element. ---- */
+
 .ag.is-in .in-rise { animation: ag-rise 1.1s var(--ease) var(--d, 0s) both; }
 .ag.is-in .in-fade { animation: ag-fade 1.4s ease var(--d, 0s) both; }
 .ag.is-in .in-scale { animation: ag-scale 1.6s var(--ease) var(--d, 0s) both; }
@@ -176,9 +158,9 @@
 @keyframes ag-spin { to { rotate: 1turn; } }
 @keyframes ag-turn { to { --ag-turn: 1turn; } }
 
-/* ---- switches ---- */
 
-/* headline font: every composition marks its display type .ag-h; text set with data-fit is re-fitted to its box */
+
+
 .ag[data-type="condens"] .ag-h { font-family: "Condens", sans-serif; font-weight: 400; font-style: normal; }
 .ag[data-type="pirata"] .ag-h { font-family: "PirataOne-Regular", serif; font-weight: 400; font-style: normal; }
 .ag[data-type="maguntia"] .ag-h { font-family: "UnifrakturMaguntia", serif; font-weight: 400; font-style: normal; }
@@ -204,7 +186,7 @@
 .ag[data-type="sublimation"] .ag-h { font-family: "Sublimation", sans-serif; font-weight: 400; font-style: normal; }
 .ag[data-type="dreamera"] .ag-h { font-family: "Dreamera-Regular", sans-serif; font-weight: 400; font-style: normal; }
 
-/* accent: each composition sets its own --ac; these replace it */
+
 .ag[data-accent="mono"] .ag-comp { --ac: var(--ink); }
 .ag[data-accent="silver"] .ag-comp { --ac: #c6c6cb; }
 .ag[data-accent="graphite"] .ag-comp { --ac: #55565c; }
@@ -215,25 +197,22 @@
 .ag[data-accent="violet"] .ag-comp { --ac: #8f7dff; }
 .ag[data-accent="gold"] .ag-comp { --ac: #d8b46a; }
 
-/* the angel without the Difference box / without the glitched face */
+
 .ag[data-flags~="nobox"] .ag-unit-box,
 .ag[data-flags~="noface"] .ag-unit-face {
     display: none;
 }
 
-/* negative: brightness flipped, hues kept */
+
 .ag[data-flags~="neg"] .ag-comp {
     filter: invert(1) hue-rotate(180deg);
 }
 
-/* the overview ("grid" switch): every composition as a thumbnail, its name in the corner; click one to open it.
-   Each thumbnail is a width container, so its stage scales itself down to the thumbnail's width (the height term of
-   the stage's scale then comes from .ag, which is always the larger one here). */
+
 .ag[data-flags~="grid"] {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    /* rows as tall as their thumbnails, even when they don't all fit (the scene scrolls); "auto" rows would squeeze to
-       the screen, since a thumbnail (overflow: hidden) has no minimum height */
+    
     grid-auto-rows: max-content;
     align-content: center;
     gap: 10px;
@@ -274,7 +253,7 @@
     display: none;
 }
 
-/* the overview's section titles (one per set of compositions); hidden outside the overview */
+
 .ag-set {
     display: none;
 }
@@ -289,7 +268,7 @@
     color: rgba(255, 255, 255, 0.6);
 }
 
-/* the photo as banded chrome (the #ag-chrome filter in Angel.astro), or plain grey */
+
 .ag[data-flags~="chrome"] .ag-unit-photo {
     filter: url("#ag-chrome");
 }
@@ -298,37 +277,19 @@
     filter: grayscale(1);
 }
 
-/* the angel mirrored (she looks the other way). Not where the unit is cropped to one detail (Interlock) or
-   magnified in register with a copy (Lens). */
+
 .ag[data-flags~="flip"] .ag-comp:not(.ag-interlock, .ag-lens) .ag-unit {
     transform: scaleX(-1);
 }
 
-/* everything holds still: the "still" switch, and while the scene is off screen (src/lib/angel.ts) */
+
 .ag:is([data-flags~="still"], .is-off) *,
 .ag:is([data-flags~="still"], .is-off) *::before,
 .ag:is([data-flags~="still"], .is-off) *::after {
     animation-play-state: paused !important;
 }
 
-/* film grain: three pre-rendered PNG tiles by default (cheap to composite). html[data-grain="live"] keeps the old
-   feTurbulence overlay. Shared by .ag-grain, Contrast's .ct-grain, and Icarus (.l02-place-grain / .l02-grain). */
-.grain-film > i {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    background-size: 192px 192px;
-    animation: grain-swap 0.54s steps(1, end) infinite;
-}
 
-.grain-film > i:nth-child(1) { background-image: url("/images/grain/1.png"); }
-.grain-film > i:nth-child(2) { background-image: url("/images/grain/2.png"); animation-delay: -0.18s; }
-.grain-film > i:nth-child(3) { background-image: url("/images/grain/3.png"); animation-delay: -0.36s; }
-
-@keyframes grain-swap {
-    0%, 32.9% { opacity: 1; }
-    33.4%, 100% { opacity: 0; }
-}
 
 .ag-grain {
     position: absolute;
@@ -339,11 +300,6 @@
     mix-blend-mode: var(--grain-blend, screen);
 }
 
-html[data-grain="live"] .grain-film > i {
-    display: none;
-    animation: none;
-}
-
 html[data-grain="live"] .ag-grain {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     animation: ag-grain 0.6s steps(3) infinite;
@@ -352,12 +308,11 @@ html[data-grain="live"] .ag-grain {
 html[data-grain="off"] .ag-grain,
 html[data-grain="off"] .ct-grain,
 html[data-grain="off"] .l02-place-grain,
-html[data-grain="off"] .l02-grain,
-html[data-grain="off"] .ct-arrive-chip .ct-arrive-box::before {
+html[data-grain="off"] .l02-grain {
     display: none;
 }
 
-/* on light grounds the grain darkens instead of lightening */
+
 .ag[data-ground="light"] .ag-grain {
     --grain: 0.2;
     --grain-blend: multiply;
@@ -373,13 +328,13 @@ html[data-grain="off"] .ct-arrive-chip .ct-arrive-box::before {
     66% { translate: 2% -3%; }
 }
 
-/* the Lucide icons */
+
 .ag-icon {
     display: block;
     flex: none;
 }
 
-/* ---- reduced motion: no entrances, no loops ---- */
+
 @media (prefers-reduced-motion: reduce) {
     .ag *,
     .ag *::before,
@@ -392,11 +347,9 @@ html[data-grain="off"] .ct-arrive-chip .ct-arrive-box::before {
     .ag:not(.is-in) .in-wipe { clip-path: none; }
     .ag:not(.is-in) .in-draw { stroke-dashoffset: 0; }
 
-    .grain-film > i { animation: none !important; }
-    .grain-film > i:first-child { opacity: 1; }
 }
 
-/* ---- the dev panel (npm run dev only), bottom-left; Layer 02's is bottom-right ---- */
+
 .ag-panel {
     position: fixed;
     left: 12px;

@@ -1,14 +1,12 @@
-/* CONTRAST (src/comps/layers/angel/CustomContrast.astro): Sanctum's dark world over the techwear hero's paper, cut at
-   y 540. Each half's decor is a [data-v] group (one shows: angel.ts); the lines' treatments are data-ct-up and data-ct-down on .ag.
-   Sections: ground · top decor (Sanctum) · bottom decor (techwear) · the two lines · type treatments. */
+
 
 .ag-contrast {
-    --bg: rgb(231, 231, 228); /* the hero's paper: the ground below the cut, and where the strip under the scene starts */
-    --dark: #060607; /* Sanctum's ground */
-    --ink: rgb(12, 13, 16); /* the hero's */
-    --hi: rgb(233, 233, 238); /* Sanctum's ink, on the dark */
-    --ac: #b4c6ff; /* Sanctum's light, in the top half (the accent switch changes it) */
-    --or: #ff5a1f; /* the hero's orange, in the bottom half */
+    --bg: rgb(231, 231, 228); 
+    --dark: #060607; 
+    --ink: rgb(12, 13, 16); 
+    --hi: rgb(233, 233, 238); 
+    --ac: #b4c6ff; 
+    --or: #ff5a1f; 
     --px: 0;
     --py: 0;
 }
@@ -30,10 +28,7 @@
     stroke-width: 1;
 }
 
-/* ---------------------------------------------------------------------------------------------------------------
-   the ground: each half covers the bleed on its side of the cut (the stage is 1920x1080; the bleed 2600px all
-   round, so the cut is 2600 + 540 = 3140px down each half). The top one has grain; the bottom one the hero's grid
-   (the user's Photoshop pattern at 200%). */
+
 .ct-high,
 .ct-low {
     inset: -2600px;
@@ -45,8 +40,7 @@
     background: var(--dark);
 }
 
-/* also the backdrop the inverting boxes see (clip-path makes this half their backdrop root, so its paper has to be
-   painted here) */
+
 .ct-low {
     clip-path: inset(var(--cut, 3140px) 0 0 0);
     background:
@@ -55,20 +49,19 @@
         linear-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px) 40px 40px / 32px 32px,
         linear-gradient(90deg, rgba(0, 0, 0, 0.09) 1px, transparent 1px) 40px 40px / 32px 32px,
         var(--bg);
-    /* parallax: the grid drifts against the pointer like the top half's stars, but further (--kg vs their 7-16px),
-       so the paper reads as nearer. The boxes invert it as it slides under them. */
+    
     --kg: 28px;
     --gx: calc(40px - var(--px) * var(--kg));
     --gy: calc(40px - var(--py) * var(--kg));
     background-position: var(--gx) var(--gy), var(--gx) var(--gy), var(--gx) var(--gy), var(--gx) var(--gy), 0 0;
 }
 
-/* the floor lays the grid down itself */
+
 .ag[data-ct-bot="bot-floor"] .ct-low {
     background: var(--bg);
 }
 
-/* the dark half's grain: PNG tiles by default; live mode uses the old noise filter */
+
 .ct-grain {
     position: absolute;
     inset: 0;
@@ -85,7 +78,7 @@ html[data-grain="live"] .ct-grain {
     66% { background-position: 50px -60px; }
 }
 
-/* the stage's own frame inside a half: children are placed in stage pixels */
+
 .ct-frame {
     position: absolute;
     left: 2600px;
@@ -103,27 +96,23 @@ html[data-grain="live"] .ct-grain {
     inset: 0;
 }
 
-/* the giant word in the middle of the page, in Cinzel, sized and centred by its ink ([data-centre], angel.ts). Set to
-   Difference: it comes out light on the dark half and in the ink colour on the paper. */
+
 .ct-sanctum {
     font-family: "Cinzel", serif;
     line-height: 1;
     text-transform: uppercase;
     white-space: nowrap;
-    color: #dbdbd9; /* --bg minus --ink, a touch more neutral for the dark half */
+    color: #dbdbd9; 
     mix-blend-mode: difference;
 }
 
-/* the two small words beside it */
+
 .ct-aside {
     line-height: 1;
     white-space: nowrap;
 }
 
-/* at the start: Nexus (the headline-font switch, .ag-h, changes it), hollow, with the extrude type style: its outline
-   repeated back toward the top right (each drop-shadow copies everything before it, so offsets 1, 2, 4 give eight evenly
-   spaced copies), which at this size melts into a soft glow. The outline is never thinner than 0.7 screen px (the stage
-   is scaled). */
+
 .ct-aside.is-top {
     font-family: "Nexus", sans-serif;
     color: transparent;
@@ -131,8 +120,7 @@ html[data-grain="live"] .ct-grain {
     filter: drop-shadow(0.011em -0.016em 0 rgb(231 231 228 / 0.32)) drop-shadow(0.022em -0.032em 0 rgb(231 231 228 / 0.2)) drop-shadow(0.044em -0.064em 0 rgb(231 231 228 / 0.12));
 }
 
-/* at the end: the gothic, solid, with the misprint type style: a soft shadow, and an orange plate printed under the ink,
-   off register */
+
 .ct-aside.is-bottom {
     isolation: isolate;
     font-family: "PirataOne-Regular", serif;
@@ -150,8 +138,7 @@ html[data-grain="live"] .ct-grain {
     translate: 0.06em 0.05em;
 }
 
-/* the border along the window's edges, outside the stage (which stops short of them in windows that aren't 16:9). --fs is
-   the stage's scale, but never so small that its details close up. */
+
 .ct-edge {
     --fs: max(0.35, min(tan(atan2(100cqw, 1920px)), tan(atan2(100cqh, 1080px))));
     position: absolute;
@@ -163,7 +150,7 @@ html[data-grain="live"] .ct-grain {
 
 .ct-edge > * { position: absolute; }
 
-/* Sanctum's frame, 48px in; its lower part is cut off with the dark half */
+
 .ct-edge-line {
     inset: 0;
     width: 100%;
@@ -171,7 +158,7 @@ html[data-grain="live"] .ct-grain {
     overflow: hidden;
 }
 
-/* side lines that continue the top frame downward as the horizon drops, without moving the frame itself */
+
 .ct-edge-drop {
     top: 50%;
     width: 1px;
@@ -182,7 +169,7 @@ html[data-grain="live"] .ct-grain {
 .ct-edge-drop.is-l { left: calc(48px * var(--fs)); }
 .ct-edge-drop.is-r { right: calc(48px * var(--fs)); }
 
-/* the Sanctum frame, mirrored onto the bottom once the floor has been replaced */
+
 .ct-edge-line.is-mirror {
     top: auto;
     bottom: 0;
@@ -200,7 +187,7 @@ html[data-grain="live"] .ct-grain {
     stroke: rgb(233 233 238 / 0.6);
 }
 
-/* the scene's label in its top left corner, set like the archived hero's ("[ 01 ] Digital // Ascension_") */
+
 .ct-edge-label {
     top: calc(82px * var(--fs));
     left: calc(84px * var(--fs));
@@ -213,7 +200,7 @@ html[data-grain="live"] .ct-grain {
 
 .ag[data-flags~="grid"] .ct-edge-label { font-size: calc(18px * var(--fs)); }
 
-/* the live hero: Enter sits under Sanctum, on the paper. Go back returns to the old Fly ahead corner. */
+
 .ct-dive,
 .ct-back {
     --fs: max(0.35, min(tan(atan2(100cqw, 1920px)), tan(atan2(100cqh, 1080px))));
@@ -225,7 +212,7 @@ html[data-grain="live"] .ct-grain {
     cursor: pointer;
 }
 
-/* same card as the archived hero's Designs link: paper, ink rule, corner nodes, One Step */
+
 .ct-dive-slot {
     position: absolute;
     z-index: 42;
@@ -242,7 +229,7 @@ html[data-grain="live"] .ct-grain {
     display: none;
 }
 
-/* Go back shows Enter again; replay the same fade instead of popping it in */
+
 .ag.is-in .ct-dive-slot.is-back {
     animation: ag-fade 1.4s ease both;
 }
@@ -262,7 +249,7 @@ html[data-grain="live"] .ct-grain {
     translate: none;
 }
 
-/* the slab's offset dither dots, behind the button so the label stays clear */
+
 .ct-dive-dots {
     position: absolute;
     z-index: 0;
@@ -272,7 +259,7 @@ html[data-grain="live"] .ct-grain {
     pointer-events: none;
 }
 
-/* One Step is wide and short; stretch the label so it doesn't look squashed. The frame stays unscaled. */
+
 .ct-dive span {
     display: inline-block;
     scale: 1 1.45;
@@ -326,7 +313,7 @@ html[data-grain="live"] .ct-grain {
 }
 
 .ct-dive:focus-visible {
-    outline: none; /* the dashed border is the focus sign, same as the Designs card */
+    outline: none; 
 }
 
 .ct-back:focus-visible {
@@ -340,7 +327,7 @@ html[data-grain="live"] .ct-grain {
     opacity: 0.55;
 }
 
-/* Fly ahead ends here: only Layer 02's line fades in. The hero stays visible underneath. */
+
 .ct-arrive {
     position: fixed;
     inset: 0;
@@ -355,7 +342,7 @@ html[data-grain="live"] .ct-grain {
 
 .ct-arrive-copy {
     position: absolute;
-    /* the title's baseline sits on the horizon, like the archive lines */
+    
     bottom: calc(50% - var(--arrive-below, 0px) - 1px);
     left: 50%;
     width: max-content;
@@ -363,7 +350,7 @@ html[data-grain="live"] .ct-grain {
     text-align: right;
     opacity: 0;
     translate: -50% 0;
-    /* grow from the baseline, so the letters stay on the horizon while the camera closes in */
+    
     transform-origin: 50% calc(100% - var(--arrive-below, 0px) - 1px);
 }
 
@@ -397,7 +384,7 @@ html[data-grain="live"] .ct-grain {
     mix-blend-mode: difference;
 }
 
-/* reflect across the cut: the title mirrored onto the paper, faint, rippled, fading away from the horizon */
+
 .ct-arrive-reflect {
     position: absolute;
     top: 0;
@@ -435,11 +422,11 @@ html[data-grain="live"] .ct-grain {
     color: #ff5a1f;
 }
 
-/* slabs: invert panel, offset ghost frame, dithered shadow falling down-right */
+
 .ct-arrive-slab {
     position: fixed;
     z-index: 41;
-    /* was inside the title block, whose top already sat below the frame; keep that same place on the floor */
+    
     top: calc(clamp(132px, 16vh, 176px) + 50vh - 109px);
     left: clamp(28px, 7vw, 120px);
     width: min(calc((34rem + 20px) * 1.15), calc(100% - 76px));
@@ -468,7 +455,7 @@ html[data-grain="live"] .ct-grain {
     letter-spacing: 0.1em;
 }
 
-/* same misprint as "of Mind": Pirata One in ink, with an orange plate printed under it, off register */
+
 .ct-arrive-about {
     position: absolute;
     z-index: 3;
@@ -529,7 +516,7 @@ html[data-grain="live"] .ct-grain {
     backdrop-filter: invert(1) hue-rotate(180deg);
 }
 
-/* the invert turns the floor grid into bright lines that cut through the letters; a dark wash pushes those lines back */
+
 .ct-arrive-slab > .ct-arrive-box {
     background: rgb(6 6 8 / 0.46);
 }
@@ -560,7 +547,7 @@ html[data-grain="live"] .ct-grain {
     opacity: 1;
 }
 
-/* visual-novel box: copy on the left, a thin rule, then the stacked menu */
+
 .ct-arrive-slab.is-live > .ct-arrive-box {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 1px auto;
@@ -648,7 +635,7 @@ html[data-grain="live"] .ct-grain {
     }
 }
 
-/* Icarus click: fade the copy, keep the invert glass until the slab is hidden (opacity on the box would drop the backdrop). */
+
 .ct-arrive-slab.is-leaving .ct-arrive-about,
 .ct-arrive-slab.is-leaving .ct-arrive-note,
 .ct-arrive-slab.is-leaving .ct-arrive-shadow,
@@ -771,7 +758,7 @@ html[data-grain="live"] .ct-grain {
     text-align: justify;
 }
 
-/* same CRT collapse as the terminal intro: the page squashes to a line, then a point, over white */
+
 html.is-shutdown {
     background: #fff;
 }
@@ -803,7 +790,7 @@ body.shutdown-done {
     text-shadow: 0 0 0.45em rgb(0 0 0 / 0.72);
 }
 
-/* drops to the lower lines so the bio wraps around the smaller slab on the bottom right */
+
 .ct-arrive-wrap {
     float: right;
     width: calc(22rem - 12px);
@@ -828,7 +815,7 @@ body.shutdown-done {
     color: #ff5a1f;
 }
 
-/* smaller slab, overlapping the main one at its bottom right */
+
 .ct-arrive-chip {
     position: absolute;
     z-index: 2;
@@ -848,18 +835,6 @@ body.shutdown-done {
     backdrop-filter: none;
 }
 
-/* same noise tile and flicker as the Sanctum grain, kept on the black fill so the letters stay clear */
-.ct-arrive-chip .ct-arrive-box::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.16;
-    mix-blend-mode: screen;
-    background: url("/images/grain/1.png");
-    background-size: 192px 192px;
-}
-
 .ct-arrive-chip .ct-arrive-note {
     position: relative;
     z-index: 1;
@@ -868,7 +843,7 @@ body.shutdown-done {
     text-align: justify;
 }
 
-/* the smaller slab's frame sits the other way from the main slab: down and right */
+
 .ct-arrive-chip .ct-arrive-ghost {
     inset: auto -7px -7px auto;
 }
@@ -885,7 +860,7 @@ body.shutdown-done {
     position: absolute;
 }
 
-/* its sparkles, centred on the line */
+
 .ct-edge-star {
     --r: calc(22px * var(--fs));
     --in: calc(48px * var(--fs) - var(--r));
@@ -911,25 +886,25 @@ body.shutdown-done {
 .ct-edge-star.is-br { right: var(--in); }
 .ct-edge-star.is-bot { --r: calc(11px * var(--fs)); left: calc(50% - var(--r)); }
 
-/* halfway between the corners and the middle, and between their sizes */
+
 .ct-edge-star:is(.is-ml, .is-mr) { --r: calc(16px * var(--fs)); }
 .ct-edge-star.is-ml { left: calc(25% + 24px * var(--fs) - var(--r)); }
 .ct-edge-star.is-mr { right: calc(25% + 24px * var(--fs) - var(--r)); }
 
-/* the two where the borders meet, in two halves: light above the cut, ink below it */
+
 .ct-edge-star:is(.is-l, .is-r) { top: calc(50% - var(--r)); clip-path: inset(0 0 50% 0); }
 .ct-edge-star.is-low { fill: var(--ink); clip-path: inset(50% 0 0 0); }
 .ct-edge-star.is-l { left: var(--in); }
 .ct-edge-star.is-r { right: var(--in); }
 
-/* the paper's: two mirrored sides, cut off at the horizon and under the middle piece's heavy ends */
+
 .ct-edge-low {
     top: 50%;
     bottom: 0;
     left: 0;
     right: calc(50% + 236px * var(--fs));
     overflow: hidden;
-    /* the dropping horizon covers the paper border instead of the border fading in place */
+    
     clip-path: inset(calc(var(--drop, 0) * 100%) 0 0 0);
 }
 
@@ -951,7 +926,7 @@ body.shutdown-done {
 
 .ct-edge-mid {
     opacity: calc(1 - max(0, (var(--drop, 0) - 0.82) / 0.18));
-    --cut: max(0px, 700px * var(--fs) - 50cqw); /* in narrow windows its ends stop short of the corners' thick parts */
+    --cut: max(0px, 700px * var(--fs) - 50cqw); 
     left: calc(50% - 400px * var(--fs));
     bottom: 0;
     width: calc(800px * var(--fs));
@@ -970,8 +945,7 @@ body.shutdown-done {
 :is(.ct-edge-low, .ct-edge-mid) .is-heavy { stroke-width: 9; }
 .ct-edge-low .is-fine { stroke-width: 1.6; }
 
-/* pointer parallax: each layer moves --k against the pointer, times the strength given to parallax() in angel.ts
-   (0.5: --px and --py run from -0.5 to 0.5) */
+
 .ct-par {
     translate: calc(var(--px) * var(--k) * -1) calc(var(--py) * var(--k) * -1);
 }
@@ -981,8 +955,7 @@ body.shutdown-done {
 @keyframes ct-sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
 @keyframes ct-drift { to { translate: -40px 60px; } }
 
-/* ---------------------------------------------------------------------------------------------------------------
-   TOP: Sanctum's world (hairlines and sparkles in its ink, light in its accent) */
+
 .ct-star { fill: rgba(255, 255, 255, 0.035); }
 .ct-ink { fill: var(--hi); }
 .ct-ink.is-soft { fill: rgb(233 233 238 / 0.7); }
@@ -997,7 +970,7 @@ body.shutdown-done {
 .ct-hair.is-faint { stroke: rgb(233 233 238 / 0.2); }
 .ct-hair.is-dashed { stroke: rgb(233 233 238 / 0.45); stroke-dasharray: 2 12; }
 
-/* plain: the light from above */
+
 .ct-glow {
     left: 260px;
     top: -260px;
@@ -1012,7 +985,7 @@ body.shutdown-done {
         sc-breathe 9s ease-in-out 1.4s infinite alternate;
 }
 
-/* arch: the window, lit from behind, the light pooling on the horizon at its foot */
+
 .ct-arch-glow {
     left: 1000px;
     top: -560px;
@@ -1062,7 +1035,7 @@ body.shutdown-done {
     animation: sc-comet 14s linear infinite;
 }
 
-/* horizon: the eclipse, its corona and rays, a dial; a flare where it meets the horizon */
+
 .ct-corona {
     width: 1800px;
     height: 1800px;
@@ -1123,7 +1096,7 @@ body.shutdown-done {
     filter: blur(0.6px);
 }
 
-/* rapture: two sets of rays turning against each other, the light at their source, motes */
+
 .ct-rays {
     width: 3600px;
     height: 3600px;
@@ -1152,7 +1125,7 @@ body.shutdown-done {
         ct-sway 34s ease-in-out infinite alternate-reverse;
 }
 
-/* Virgo: faint enough to be found rather than seen */
+
 .ct-virgo { fill: rgb(233 233 238 / 0.6); }
 .ct-virgo-lines { fill: none; stroke: rgb(233 233 238 / 0.22); stroke-width: 1.2; }
 
@@ -1177,7 +1150,7 @@ body.shutdown-done {
     animation: ct-drift 26s ease-in-out infinite alternate;
 }
 
-/* nave: ribs fading with depth (--o), the door of light at the end */
+
 .ct-nave-light {
     width: 1400px;
     height: 1400px;
@@ -1196,7 +1169,7 @@ body.shutdown-done {
     filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ac) 90%, transparent)) drop-shadow(0 0 50px color-mix(in srgb, var(--ac) 60%, transparent));
 }
 
-/* rose: the glass lit from behind (radial light + alternating panes), the tracery sharp over a bloomed copy */
+
 .ct-glass {
     border-radius: 50%;
     background:
@@ -1231,7 +1204,7 @@ body.shutdown-done {
 
 @keyframes ct-bloom { from { opacity: 0; } to { opacity: 0.55; } }
 
-/* orbit: the planet lit from the top left, a network on its face, its ring, two wide orbits */
+
 .ct-planet-glow {
     width: 1400px;
     height: 1400px;
@@ -1271,8 +1244,7 @@ body.shutdown-done {
         ct-spin 320s linear infinite;
 }
 
-/* ---------------------------------------------------------------------------------------------------------------
-   BOTTOM: the techwear hero's world (ink hairlines 1.4 px, dots, one orange) */
+
 .ct-line {
     fill: none;
     stroke: var(--ink);
@@ -1293,9 +1265,7 @@ body.shutdown-done {
 
 .ct-node.is-accent { stroke: var(--or); }
 
-/* hero: the traces, drawn 1600 x 600 and spread over the bottom half: 90% of its height tall (--u: stage px per
-   drawing unit, 0.9 * --hh / 600 = 1.62 * --ts), their right edge 96% across the window, their middle 54% down the
-   half (keeping their 45-degree angles at any window shape) */
+
 .ct-traces {
     --u: calc(1.62 * var(--ts, 0.5));
     overflow: visible;
@@ -1359,8 +1329,7 @@ body.shutdown-done {
 .ct-mark.is-chevron { width: 37px; height: 20px; overflow: visible; }
 .ct-mark.is-chevron path { fill: none; stroke: currentColor; stroke-width: 1.4; }
 
-/* floor: the grid in perspective (skewed about the horizon by the pointer: the camera sliding sideways), a haze
-   where it meets the horizon, monoliths that invert the floor */
+
 .ct-floor {
     transform: skewX(calc(var(--px) * -7deg));
 }
@@ -1375,7 +1344,7 @@ body.shutdown-done {
 .ct-floor-minor { stroke: rgb(12 13 16 / 0.22); }
 .ct-floor-major { stroke: rgb(12 13 16 / 0.55); stroke-width: 1.4; }
 
-/* Once Icarus is up, the dropped cut can still leave a strip of the techwear floor in short windows. */
+
 body.is-icarus .ct-low {
     display: none;
 }
@@ -1407,7 +1376,7 @@ body.is-icarus .ag-contrast .ag-bleed {
     border: 1px solid rgb(231 231 228 / 0.45);
 }
 
-/* the "no floor rectangles" and "no titles" switches: the bare scene */
+
 .ag[data-flags~="noblocks"] :is(.ct-mono, .ct-dither),
 .ag[data-flags~="notext"] :is(.ct-up, .ct-down, .ct-ghost, .ct-frost) {
     display: none !important;
@@ -1418,7 +1387,7 @@ body.is-icarus .ag-contrast .ag-bleed {
     opacity: 0.55;
 }
 
-/* bus: each ribbon is a stack of strokes (ink, then paper 2.8 px narrower), lifted off the paper by a shadow */
+
 .ct-bus {
     filter: drop-shadow(0 16px 12px rgb(0 0 0 / 0.2));
 }
@@ -1454,9 +1423,7 @@ body.is-icarus .ag-contrast .ag-bleed {
     stroke-width: 1.4;
 }
 
-/* scope: the lens (centre --lx/--ly, nearer than the paper, so it drifts further against the pointer) shows the
-   grid at twice its size: magnified about the lens centre c, a line at p lands on c + 2(p - c), so the doubled
-   grid is shifted by 2 * (the paper's drift) - 2c, plus the radius (backgrounds start at the lens's corner) */
+
 .ct-v[data-v="bot-scope"] {
     --lx: calc(540px - var(--px) * 42px);
     --ly: calc(830px - var(--py) * 32px);
@@ -1505,7 +1472,7 @@ body.is-icarus .ag-contrast .ag-bleed {
     overflow: visible;
 }
 
-/* stack: the plates; a soft shadow on the paper under them */
+
 .ct-stack-shadow {
     fill: rgb(0 0 0 / 0.18);
     filter: blur(20px);
@@ -1529,7 +1496,7 @@ body.is-icarus .ag-contrast .ag-bleed {
 .ct-plate.is-3 { filter: none; }
 .ct-plate.is-3 .ct-plate-face { fill: rgb(255 90 31 / 0.06); stroke: var(--or); }
 
-/* slabs: long shadows in dithered dots (fading along their length), ghost frames, slabs that invert */
+
 .ct-long {
     fill: url(#ct-dither);
     opacity: 0.6;
@@ -1548,14 +1515,13 @@ body.is-icarus .ag-contrast .ag-bleed {
     backdrop-filter: invert(1) hue-rotate(180deg);
 }
 
-/* slabs + angel: a plain invert, like the white Difference box in the PSD it stands in for (her browns turn blue) */
+
 .ct-slab.is-angel {
     -webkit-backdrop-filter: invert(1);
     backdrop-filter: invert(1);
 }
 
-/* ---------------------------------------------------------------------------------------------------------------
-   the two lines (sized and placed by fitLine in src/lib/angel.ts) */
+
 .ct-up,
 .ct-down,
 .ct-ghost {
@@ -1564,8 +1530,7 @@ body.is-icarus .ag-contrast .ag-bleed {
     text-transform: uppercase;
 }
 
-/* the letters switch: Each Word Capitalised instead of ALL CAPS. The gothic's "p" then hangs below the cut, where its
-   paper colour would vanish on the paper, so the line inverts what it crosses (like 727's headline) */
+
 .ag[data-ct-case="words"] :is(.ct-up, .ct-down, .ct-ghost, .ct-sanctum) {
     text-transform: none;
 }
@@ -1574,15 +1539,14 @@ body.is-icarus .ag-contrast .ag-bleed {
     mix-blend-mode: difference;
 }
 
-/* UPLOAD YOUR MIND: outlined (hollow) in the hero's paper colour on the dark, set in 727's gothic */
+
 .ct-up {
     color: transparent;
     -webkit-text-stroke: 0.0066em var(--bg);
     font-family: "PirataOne-Regular", serif;
 }
 
-/* Download My Soul: filled in the hero's ink, set in the hero title's blocky font (html[data-lower], the "hero
-   title font" switch), spaced, stretched a quarter taller (data-sy). .ct-ghost is its copy outside the bottom half. */
+
 .ct-down,
 .ct-ghost {
     color: var(--ink);
@@ -1602,7 +1566,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
     display: none;
 }
 
-/* copies of a line for the effects below: same text, same box */
+
 :is(.ct-up, .ct-down)::before,
 :is(.ct-up, .ct-down)::after {
     position: absolute;
@@ -1610,8 +1574,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
     pointer-events: none;
 }
 
-/* ---- bloom / misprint: the gothic glows in Sanctum's light over a blurred halo of itself; the blocky floats on a
-   soft shadow with an orange outline printed off-register ---- */
+
 .ag[data-ct-up="txt-bloom"] .ct-up {
     -webkit-text-stroke-width: 0.009em;
     filter: drop-shadow(0 0 0.03em color-mix(in srgb, var(--ac) 80%, transparent)) drop-shadow(0 0 0.16em color-mix(in srgb, var(--ac) 45%, transparent));
@@ -1631,7 +1594,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
     text-shadow: 0 0.1em 0.14em rgb(0 0 0 / 0.25);
 }
 
-/* the orange plate, printed under the ink and off register */
+
 .ag[data-ct-down="txt-bloom"] .ct-down::after {
     content: attr(data-text);
     z-index: -1;
@@ -1640,8 +1603,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
     translate: 0.045em 0.035em;
 }
 
-/* ---- extrude: the gothic's outline repeated back toward the top right (each drop-shadow copies everything before
-   it, so offsets 1, 2, 4 give eight evenly spaced copies); the blocky as a solid block with a 45-degree side ---- */
+
 .ag[data-ct-up="txt-extrude"] .ct-up {
     filter: drop-shadow(0.008em -0.012em 0 rgb(231 231 228 / 0.55)) drop-shadow(0.016em -0.024em 0 rgb(231 231 228 / 0.4)) drop-shadow(0.032em -0.048em 0 rgb(231 231 228 / 0.25));
 }
@@ -1655,7 +1617,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
         0.1em 0.12em 0.12em rgb(0 0 0 / 0.22);
 }
 
-/* ---- reflect: each line mirrored across the cut into the other world, faint, rippled, fading away from it ---- */
+
 .ag[data-ct-up="txt-reflect"] .ct-up::after {
     content: attr(data-text);
     color: var(--ink);
@@ -1667,7 +1629,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
     filter: url(#ct-ripple) blur(0.6px);
 }
 
-/* (the line is set to Difference: light darkens the paper) */
+
 .ag[data-ct-up="txt-reflect"][data-ct-case="words"] .ct-up::after {
     color: var(--bg);
 }
@@ -1681,8 +1643,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
     filter: url(#ct-ripple) blur(0.6px);
 }
 
-/* ---- tilt: the two lines on planes meeting at the horizon: the gothic leans back into the dark, the blocky lies
-   forward on the paper ---- */
+
 .ag[data-ct-up="txt-tilt"] .ct-up {
     transform: perspective(1600px) rotateX(38deg);
 }
@@ -1691,7 +1652,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
     transform: perspective(1100px) rotateX(-52deg);
 }
 
-/* ---- slice: each line cut in three bands, the middle one pushed sideways (structural, still) ---- */
+
 :is(.ag[data-ct-up="txt-slice"] .ct-up, .ag[data-ct-down="txt-slice"] .ct-down) {
     --a: calc(var(--ink-t) + (var(--ink-b) - var(--ink-t)) * 0.36);
     --b: calc(var(--ink-t) + (var(--ink-b) - var(--ink-t)) * 0.64);
@@ -1721,8 +1682,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
 .ag[data-ct-down="txt-slice"] .ct-down::before { color: var(--ink); }
 .ag[data-ct-down="txt-slice"] .ct-down::after { color: var(--or); translate: 0.07em 0; }
 
-/* ---- chrome / halftone: the gothic filled with a chrome gradient (sky, horizon, ground) lit in Sanctum's light; the
-   blocky printed in halftone dots inside its outline ---- */
+
 .ag[data-ct-up="txt-chrome"] .ct-up {
     -webkit-text-stroke: 0.004em rgb(240 244 255 / 0.6);
     background:
@@ -1741,8 +1701,7 @@ html[data-lower="low-createfuture"] :is(.ct-down, .ct-ghost) { font-family: "Cre
     background-clip: text;
 }
 
-/* ---- frost: a pane of frosted glass over a line, node corners, a streak of light; with both lines frosted, one pane
-   standing across the cut ---- */
+
 .ag:is([data-ct-up="txt-frost"], [data-ct-down="txt-frost"]) .ct-frost {
     --top: var(--hi);
     --bottom: var(--ink);

@@ -15,7 +15,7 @@ const { title = "Sanctum" } = Astro.props;
             try {
                 const mode = localStorage.getItem("sanctum-grain");
                 document.documentElement.dataset.grain =
-                    mode === "live" || mode === "tiles" || mode === "off" ? mode : "off";
+                    mode === "live" || mode === "off" ? mode : "off";
             } catch (e) {
                 document.documentElement.dataset.grain = "off";
             }

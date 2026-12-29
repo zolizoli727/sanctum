@@ -1,6 +1,6 @@
-// Pointer followers for the Sanctum scene (src/lib/angel.ts). Something in a
-// composition eases towards the pointer (in stage pixels); after 2.5 s without the pointer moving it wanders on its
-// own, along `wander(t)`. Only runs while that composition is showing and on screen (`wanted`).
+
+
+
 import { reducedMotion } from "./onView";
 
 export type Point = { x: number; y: number };

@@ -34,37 +34,37 @@ import {
     type Piece,
 } from "../../lib/layer02Layout";
 
-// Every number below is in canvas pixels (2560 x 1440). The stage is a container, so "cqw" (1% of its width) lets
-// everything scale together, whatever size the window is.
+
+
 const pct = (n: number, total: number) => `${((n / total) * 100).toFixed(4)}%`;
 const at = (p: Piece) => `left:${pct(p.x, STAGE.w)};top:${pct(p.y, STAGE.h)};width:${pct(p.w, STAGE.w)};`;
 const src = (p: Piece) => `/images/layer02/${p.name}.webp`;
 
 const stops = gradient.map(([at, r, g, b]) => `rgb(${r}, ${g}, ${b}) ${(at * 100).toFixed(1)}%`).join(", ");
-// the size of the window onto the canvas that each corner text is drawn in (canvas pixels)
+
 const CORNER = { w: 500, h: 160 };
-// the label (the scene title) is longer, so its window is wider: 820 canvas pixels
+
 const LABEL_W = 820;
-// Home opens Icarus after the Sanctum flight, on the archived Sanctum ground. /designs keeps the drafting-grid page.
+
 const { sanctum = false } = Astro.props;
 const Place = sanctum ? "div" : "section";
 
-// When the window is wider than the artwork the sides are filled by the page's gradient, and the flower bed must not stop
-// short of the window's edge. So the flower pieces that touch the left and right edges of the canvas are repeated mirrored
-// beyond those edges (the mirror image of a piece continues the bed outward without a visible seam).
+
+
+
 const mirrored = [
     ...flowers
         .filter((p) => ["flower-behind-copy", "flower-1-copy"].includes(p.name))
-        .map((p) => ({ piece: p, left: -(p.x + p.w) })), // mirrored about the canvas's left edge (x = 0)
+        .map((p) => ({ piece: p, left: -(p.x + p.w) })), 
     ...flowers
         .filter((p) => ["flower-behind", "flower-1"].includes(p.name))
-        .map((p) => ({ piece: p, left: 2 * STAGE.w - (p.x + p.w) })), // mirrored about the right edge (x = 2560)
+        .map((p) => ({ piece: p, left: 2 * STAGE.w - (p.x + p.w) })), 
 ];
 
-// the inside of the black frame (inside its 3px line), as a clip-path for the figure group
+
 const frameClip = `inset(${pct(frame.y + frame.line, STAGE.h)} ${pct(STAGE.w - (frame.x + frame.w - frame.line), STAGE.w)} ${pct(STAGE.h - (frame.y + frame.h - frame.line), STAGE.h)} ${pct(frame.x + frame.line, STAGE.w)})`;
 
-// the black frame is drawn as eight half-edges that grow from the corners toward the middle of each side
+
 const frameSegments = [
     { name: "top-l", axis: "x" },
     { name: "top-r", axis: "x" },
@@ -76,33 +76,33 @@ const frameSegments = [
     { name: "right-b", axis: "y" },
 ];
 
-// ---- variants (experimental) ----
+
 const rectStyle = (r: { x: number; y: number; w: number; h: number }) =>
     `left:${pct(r.x, STAGE.w)};top:${pct(r.y, STAGE.h)};width:${pct(r.w, STAGE.w)};height:${pct(r.h, STAGE.h)};`;
 const pc = (n: number) => `${(n * 100).toFixed(2)}%`;
-// the figure (and its colour-split copies) with the slice bands cut out of it
+
 const sliceHole = `linear-gradient(to bottom, ${sliceBands
     .map((b) => `#000 ${pc(b.top)}, transparent ${pc(b.top)}, transparent ${pc(b.bottom)}, #000 ${pc(b.bottom)}`)
     .join(", ")})`;
-// one band of the figure on its own
+
 const bandMask = (b: (typeof sliceBands)[number]) =>
     `linear-gradient(to bottom, transparent ${pc(b.top)}, #000 ${pc(b.top)}, #000 ${pc(b.bottom)}, transparent ${pc(b.bottom)})`;
 const corners = ["tl", "tr", "bl", "br"];
 const jobs = ["invert", "invert-tall", "invert-band", "invert-big", "tint", "dots", "frame"] as const;
 const jobClass = (job: (typeof jobs)[number]) => (job.startsWith("invert") ? "is-invert" : `is-${job}`);
 
-// a concave 4-point sparkle
+
 const sparklePath = (x: number, y: number, s: number) => {
     const k = s * 0.12;
     return `M ${x} ${y - s} Q ${x + k} ${y - k} ${x + s} ${y} Q ${x + k} ${y + k} ${x} ${y + s} Q ${x - k} ${y + k} ${x - s} ${y} Q ${x - k} ${y - k} ${x} ${y - s} Z`;
 };
 
-// the two halves of the orbit ellipse (before rotation): the top half goes behind the figure, the bottom half in front
+
 const orbitBack = `M ${orbit.cx - orbit.rx} ${orbit.cy} A ${orbit.rx} ${orbit.ry} 0 0 1 ${orbit.cx + orbit.rx} ${orbit.cy}`;
 const orbitFront = `M ${orbit.cx + orbit.rx} ${orbit.cy} A ${orbit.rx} ${orbit.ry} 0 0 1 ${orbit.cx - orbit.rx} ${orbit.cy}`;
 const orbitTurn = `rotate(${orbit.tilt} ${orbit.cx} ${orbit.cy})`;
 
-// where the signal lines cross (inside the frame): small dots go there
+
 const crossings: { x: number; y: number }[] = [];
 signalLines.forEach((a, i) =>
     signalLines.slice(i + 1).forEach((b) => {
@@ -117,13 +117,13 @@ const lineLabel = (l: (typeof signalLines)[number]) => {
     const x = l.x1 + (l.x2 - l.x1) * 0.16;
     const y = l.y1 + (l.y2 - l.y1) * 0.16;
     let angle = (Math.atan2(l.y2 - l.y1, l.x2 - l.x1) * 180) / Math.PI;
-    if (angle > 90) angle -= 180; // keep the numbers readable (never upside down)
+    if (angle > 90) angle -= 180; 
     if (angle < -90) angle += 180;
     return { x, y, transform: `rotate(${angle.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}) translate(0 -10)` };
 };
 
-// "spill": square pixels that scatter out of the dotted panel and thin out with distance (the FLOWERS poster). A fixed
-// seed, so the scatter is the same on every build.
+
+
 let seed = 7;
 const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -136,14 +136,14 @@ for (let y = 300; y < 1200; y += 16) {
         const dx = Math.max(panel.x1 - x, 0, x - panel.x2);
         const dy = Math.max(panel.y1 - y, 0, y - panel.y2);
         const d = Math.hypot(dx, dy);
-        if (d === 0) continue; // inside the panel
-        const bias = x > panel.x2 && y < panel.y2 ? 1.6 : 0.6; // spills mostly out of the right side, upward
+        if (d === 0) continue; 
+        const bias = x > panel.x2 && y < panel.y2 ? 1.6 : 0.6; 
         if (rand() < 0.5 * Math.exp(-d / (90 * bias))) spill.push({ x, y, s: rand() < 0.3 ? 7 : 4 });
     }
 }
 
-// "maze": Daedalus' labyrinth as a faint hairline maze (a depth-first maze on a 48px grid, fixed seed), faded out
-// toward the figure by a mask
+
+
 const MAZE = { cell: 48, x: 49, y: 49, cols: 51, rows: 28 };
 const mazePath = (() => {
     let s = 11;
@@ -153,7 +153,7 @@ const mazePath = (() => {
     };
     const { cols, rows } = MAZE;
     const seen = new Set<number>();
-    // walls[r][c] = [right wall, bottom wall]
+    
     const walls = Array.from({ length: rows }, () => Array.from({ length: cols }, () => [true, true]));
     const stack = [0];
     seen.add(0);
@@ -172,7 +172,7 @@ const mazePath = (() => {
             continue;
         }
         const [nr, nc] = next[Math.floor(rnd() * next.length)];
-        if (nr === r) walls[r][Math.min(c, nc)][0] = false; // knock down the wall between them
+        if (nr === r) walls[r][Math.min(c, nc)][0] = false; 
         else walls[Math.min(r, nr)][c][1] = false;
         seen.add(nr * cols + nc);
         stack.push(nr * cols + nc);
@@ -189,7 +189,7 @@ const mazePath = (() => {
     return d;
 })();
 
-// "focus": camera-viewfinder corners around the dotted panel
+
 const F = { pad: 48, arm: 80 };
 const focusCorners = [
     { c: "tl", x: panel.x1 - F.pad, y: panel.y1 - F.pad },
@@ -199,9 +199,9 @@ const focusCorners = [
 ];
 ---
 
-<!-- The data-part attributes mark the pieces the scroll-in animation moves (src/lib/layer02Reveal.ts). -->
+
 <Place class={sanctum ? "l02-place" : "page"} id="layer-02" data-page={sanctum ? undefined : "layer-02"} hidden={sanctum || undefined}>
-    <!-- the gradient is on the page (not the stage), so it also fills the sides when the stage is narrower than the window -->
+    
     <div class:list={["l02", sanctum && "is-sanctum"]} style={`--grad:linear-gradient(to bottom, ${stops});--slice-hole:${sliceHole};`}>
         <h2 class="l02-title">Upload Your Mind :: Download My Soul</h2>
         {sanctum && (
@@ -227,9 +227,8 @@ const focusCorners = [
             </div>
         )}
 
-        <!-- behind the frame: sky stars, then the rose window. The border and the rest of Icarus sit on top. -->
+        
         <div class="l02-back" style={sanctum ? undefined : `clip-path:${frameClip};`}>
-            {/* VARIANT "stars": two hairline constellations */}
             <svg class="l02-layer l02-v l02-v-stars l02-stars" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
                 {
                     constellations.map((k) => (
@@ -243,23 +242,18 @@ const focusCorners = [
             </svg>
         </div>
 
-        <!-- The black frame and the two corner texts (at the end of this file) are pinned to the window's edges instead of
-             being drawn inside the scaled stage, so they stay visible whatever shape the window has. Their size follows the
-             same scale as the stage. It is eight half-edges that grow from the corners toward the middle of each side when
-             the page arrives. The frame sits above the rose and under the flowers, so the bed still covers its bottom. -->
+        
         <div class="l02-frame">
             {frameSegments.map((s) => <i class={`l02-seg ${s.name}`} data-part="frame-seg" data-axis={s.axis}></i>)}
-            {/* VARIANT "ticks": ruler marks along the frame's sides */}
             <i class="l02-v l02-v-ticks l02-ticks left" data-part="ticks"></i>
             <i class="l02-v l02-v-ticks l02-ticks right" data-part="ticks"></i>
         </div>
 
         <div class="l02-stage">
-            <!-- bottom to top, the same order as the Photoshop layers -->
+            
             <img class="l02-piece" data-part="grunge" src={src(grungeBottom)} alt="" width={grungeBottom.w} height={grungeBottom.h} decoding="async" style={at(grungeBottom)} />
 
             <div class="l02-layer l02-flowers" data-part="flowers">
-                {/* the mirrored edge pieces come first, so the real ones are drawn over them */}
                 {
                     mirrored.map(({ piece: p, left }) => (
                         <div class="l02-mirror" style={`left:${pct(left, STAGE.w)};top:${pct(p.y, STAGE.h)};width:${pct(p.w, STAGE.w)};`}>
@@ -270,14 +264,12 @@ const focusCorners = [
                 {flowers.map((p) => <img class="l02-piece" src={src(p)} alt="" width={p.w} height={p.h} decoding="async" style={at(p)} />)}
             </div>
 
-            <!-- clipped to the inside of the frame: everything in here (also while it falls in or sways) never shows outside it -->
+            
             <div class="l02-layer l02-figure-group" style={`clip-path:${sanctum ? "inset(calc(48px * var(--fs)))" : frameClip};`}>
-                {/* VARIANTS "dither-sky", "dither-halo", "halftone": pixel / dot fields drawn by src/lib/layer02Dither.ts */}
                 <canvas class="l02-layer l02-v l02-v-dither-sky l02-dither" data-field="sky" data-part="vdeco"></canvas>
                 <canvas class="l02-layer l02-v l02-v-dither-halo l02-dither" data-field="halo" data-part="vdeco"></canvas>
                 <canvas class="l02-layer l02-v l02-v-halftone l02-dither is-smooth" data-field="halftone" data-part="vdeco"></canvas>
 
-                {/* VARIANT "maze": Daedalus' labyrinth, faint, fading out toward the figure */}
                 <svg class="l02-layer l02-v l02-v-maze l02-maze" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false" data-part="vdeco">
                     <defs>
                         <radialGradient id="l02-maze-fade" cx="1279" cy="760" r="1350" gradientUnits="userSpaceOnUse">
@@ -291,17 +283,14 @@ const focusCorners = [
                     <path d={mazePath} mask="url(#l02-maze-mask)"></path>
                 </svg>
 
-                {/* VARIANT "orbit2": a second dashed ring around the echoes */}
                 <svg class="l02-layer l02-v l02-v-orbit2 l02-orbit" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
                     <ellipse class="l02-orbit-dash" cx={orbit2.cx} cy={orbit2.cy} rx={orbit2.rx} ry={orbit2.ry} transform={`rotate(${orbit2.tilt} ${orbit2.cx} ${orbit2.cy})`} data-part="vdeco" />
                 </svg>
 
-                {/* VARIANT "bigtype" / "bigline": a giant pale word behind everything, cut off by the flowers */}
                 <svg class="l02-layer l02-v l02-v-bigtype l02-bigtype" data-part="bigtype" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
                     <text x="1280" y="1290" text-anchor="middle" font-size="640" letter-spacing="12">ICARUS</text>
                 </svg>
 
-                {/* VARIANT "lines": long hairlines across the frame with tiny numbers, dots where they cross */}
                 <svg class="l02-layer l02-v l02-v-lines l02-lines" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
                     {signalLines.map((l) => <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} pathLength="1" stroke-dasharray="1" data-part="vdraw" />)}
                     {
@@ -317,24 +306,20 @@ const focusCorners = [
                     {crossings.map((p) => <circle cx={p.x} cy={p.y} r="5" data-part="vdeco" />)}
                 </svg>
 
-                {/* VARIANT "sparkles": concave 4-point stars, one big one cut by the frame */}
                 <svg class="l02-layer l02-v l02-v-sparkles l02-sparkles" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
                     {sparkles.map((s) => <path class={`${s.tone}${s.small ? " small" : ""}`} d={sparklePath(s.x, s.y, s.s)} data-part="vdeco" />)}
                 </svg>
 
-                {/* VARIANT "spill": square pixels scattering out of the dotted panel */}
                 <svg class="l02-layer l02-v l02-v-spill l02-spill" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false" data-part="vdeco">
                     {spill.map((p) => <rect x={p.x} y={p.y} width={p.s} height={p.s} />)}
                 </svg>
 
-                {/* VARIANT "orbit": the back half of a tilted ring (the front half is drawn over the figure, below) */}
                 <svg class="l02-layer l02-v l02-v-orbit l02-orbit" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
                     <g transform={orbitTurn}>
                         <path d={orbitBack} pathLength="1" stroke-dasharray="1" data-part="vdraw" />
                         <ellipse class="l02-orbit-dash" cx={orbit.cx} cy={orbit.cy} rx={orbit.rx + 60} ry={orbit.ry + 26} data-part="vdeco" />
                     </g>
                 </svg>
-                {/* the boxes are shelved: SHOW_BOXES in layer02Layout.ts switches them (and the window) back on */}
                 {SHOW_BOXES && boxes.map((b) => <Layer02Box box={b} />)}
 
                 <img class="l02-piece" data-part="detail" src={src(dots)} alt="" width={dots.w} height={dots.h} decoding="async" style={at(dots)} />
@@ -354,11 +339,9 @@ const focusCorners = [
                 <img class="l02-piece l02-split" data-part="split" data-shift="1" src={src(figureRb)} alt="" width={figureRb.w} height={figureRb.h} decoding="async" style={at(figureRb)} />
                 <img class="l02-piece l02-split" data-part="split" data-shift="-1" src={src(figureGb)} alt="" width={figureGb.w} height={figureGb.h} decoding="async" style={at(figureGb)} />
                 <img class="l02-piece l02-figure" data-part="figure" src={src(figure)} alt="" width={figure.w} height={figure.h} decoding="async" style={at(figure)} />
-                {/* VARIANT "orbit": the front half of the ring, over the figure */}
                 <svg class="l02-layer l02-v l02-v-orbit l02-orbit" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true" focusable="false">
                     <g transform={orbitTurn}>
                         <path d={orbitFront} pathLength="1" stroke-dasharray="1" data-part="vdraw" />
-                        {/* VARIANT "rider": a small sparkle travelling along the ring (moved by layer02Ambient.ts) */}
                         <path
                             class="l02-v l02-v-rider l02-rider"
                             d={sparklePath(0, 0, 22)}
@@ -371,10 +354,8 @@ const focusCorners = [
                     </g>
                 </svg>
 
-                {/* VARIANT "bars": semi-transparent white strips laid over the figure */}
                 {bars.map((b) => <div class="l02-v l02-v-bars l02-bar" data-part="vlate" style={rectStyle(b)} />)}
 
-                {/* VARIANT "slice": strips of the figure shown shifted sideways (the figure itself has them cut out) */}
                 {
                     sliceBands.map((b) => (
                         <img
@@ -390,14 +371,12 @@ const focusCorners = [
                     ))
                 }
 
-                <!-- the "window": a lavender box over the figure's torso, multiplied so the engraving shows through (shelved with the boxes) -->
+                
                 {SHOW_BOXES && <Layer02Box box={windowBox} window />}
             </div>
         </div>
 
-        <!-- VARIANTS "invert", "tint", "dots", "frame": boxes that each do one job to the image. They sit in a copy of the
-             stage's box that is NOT a stacking context (no transform, no container), so their blend modes mix with the
-             whole page, the background gradient included (inside the clipped figure group they would only see the figure). -->
+        
         <div class="l02-over">
             {
                 jobs.map((job) => (
@@ -409,15 +388,12 @@ const focusCorners = [
                     </Fragment>
                 ))
             }
-            {/* VARIANT "focus": viewfinder corners around the dotted panel */}
             {focusCorners.map((f) => <i class={`l02-v l02-v-focus l02-focus ${f.c}`} data-part="vdeco" style={rectStyle({ x: f.x, y: f.y, w: F.arm, h: F.arm })} />)}
         </div>
 
-        {/* Home Icarus leaves the corner texts off. The archive page on /designs still draws them. */}
         {!sanctum && (
             <>
-                <!-- Corner texts, pinned to the top corners of the window. Each is a window onto a piece of the original canvas
-                     (500x160 canvas pixels, starting at the frame's corner), so the text keeps its original coordinates. -->
+                
                 <svg class="l02-corner l02-corner-left" data-part="label" viewBox={`${frame.x} ${frame.y} ${LABEL_W} ${CORNER.h}`} aria-hidden="true" focusable="false">
                     <text class="l02-label" x={label.x} y={label.y} font-size={label.size}>{label.text}</text>
                 </svg>
@@ -428,7 +404,7 @@ const focusCorners = [
         )}
         {sanctum && <GrainFilm class="l02-place-grain" />}
 
-        <!-- VARIANT "grain": film / paper grain over the whole page -->
+        
         <GrainFilm class="l02-v l02-v-grain l02-grain" />
     </div>
 </Place>
@@ -436,6 +412,6 @@ const focusCorners = [
 <script>
     import { setupLayer02Reveal } from "../../lib/layer02Reveal";
     import { setupLayer02Variants } from "../../lib/layer02Variants";
-    setupLayer02Variants(); // before the reveal, so the switched-on pieces are visible when it measures them
+    setupLayer02Variants(); 
     setupLayer02Reveal();
 </script>

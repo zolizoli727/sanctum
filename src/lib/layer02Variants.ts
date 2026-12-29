@@ -1,9 +1,9 @@
-// EXPERIMENTAL design variants for Layer 02, to compare ideas side by side. Each variant is a word in the `data-v`
-// attribute of the page's `.l02` element; layer02.css shows a variant's pieces only while its word is there. The words
-// come from the URL (`/?v=grain,invert`), so a combination can be shared or bookmarked. In `npm run dev` a
-// small panel in the bottom-right corner switches them on and off (it rewrites the URL as you click).
-// Home Icarus (Angel.astro) uses a fixed set and has no panel. The archive page on /designs still reads `?v=`
-// and shows the panel. With no `?v=` on /designs nothing changes: the page looks exactly like the plain version.
+
+
+
+
+
+
 
 const HOME_ICARUS = ["bigtype", "orbit", "bigside"];
 
@@ -86,7 +86,7 @@ export function setupLayer02Variants() {
 
     if (!import.meta.env.DEV) return;
 
-    // ---- the dev panel (archive only) ----
+    
     const panel = document.createElement("div");
     panel.className = "l02-variant-panel";
     const active = () => new Set((root.dataset.v ?? "").split(" ").filter(Boolean));
@@ -105,7 +105,7 @@ export function setupLayer02Variants() {
     panel.addEventListener("click", (e) => {
         const target = e.target as HTMLElement;
         if (target.closest("[data-toggle]")) {
-            panel.classList.toggle("is-open"); // folded by default, so it does not cover the artwork
+            panel.classList.toggle("is-open"); 
             render();
             return;
         }

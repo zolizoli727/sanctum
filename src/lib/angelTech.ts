@@ -1,6 +1,6 @@
-// Code for the techwear compositions of the angel scene (src/comps/layers/angel/tech/*.astro) that draw on a canvas:
-// the angel unit (photo + Difference box + glitched face, as the user built it) is composed into a bitmap here, then
-// turned into halftone dots (Specimen). Called from src/lib/angel.ts, which owns the state and the switches.
+
+
+
 
 import { setupFollow } from "./follow";
 import { reducedMotion } from "./onView";
@@ -10,7 +10,7 @@ const SRC = {
     hd: "/images/angel/angel-hd.webp",
     face: "/images/angel/face-distort-2x.webp",
 };
-// the unit's layers as fractions of its width (the same numbers as .ag-unit-box / .ag-unit-face in angel.css)
+
 const BOX = [0.24552, 0.26233, 0.51794, 0.24888];
 const FACE = [0.36435, 0.1278, 0.28027, 0.36099];
 const RATIO = 1116 / 892;
@@ -30,7 +30,7 @@ function loadImage(src: string) {
     return p;
 }
 
-/** The angel unit as a bitmap `width` px wide, honouring the nobox / noface / flip switches. */
+
 export async function unitBitmap(width: number, flags: Set<string>, cut = true) {
     const [photo, face] = await Promise.all([loadImage(cut ? SRC.cut : SRC.hd), loadImage(SRC.face)]);
     const w = Math.round(width);
@@ -46,8 +46,8 @@ export async function unitBitmap(width: number, flags: Set<string>, cut = true) 
     g.drawImage(photo, 0, 0, w, h);
     if (!flags.has("nobox")) {
         const [x, y, bw, bh] = BOX.map((f) => f * w);
-        // white set to Difference inverts the photo; then the photo's own alpha is put back inside the box, so the
-        // box only shows on the statue (like the clipped layer in the PSD)
+        
+        
         g.save();
         g.beginPath();
         g.rect(x, y, bw, bh);
@@ -66,17 +66,17 @@ export async function unitBitmap(width: number, flags: Set<string>, cut = true) 
     return canvas;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// SPECIMEN: the unit as halftone dots on a 45 degree screen, ink on paper: the darker the angel, the bigger the dot.
-// The canvas covers the unit's box on the stage (data-x/-y/-w on it, in stage px); drawn at 2x for sharp dots.
-// The tone curve: brightness is stretched from [lo, hi] to [0, 1] and lifted (^lift), then darkness is ^gamma.
-// The statue is a dark photo (median brightness ~0.28), so it needs lifting or it prints as a black blob.
+
+
+
+
+
 type Halftone = { pitch: number; angle: number; lo: number; hi: number; lift: number; gamma: number; min: number; color: string };
 
 function drawHalftone(canvas: HTMLCanvasElement, source: HTMLCanvasElement, o: Halftone) {
     const w = source.width;
     const h = source.height;
-    // a softened copy to sample from, so each dot averages the light around it instead of one pixel
+    
     const soft = document.createElement("canvas");
     soft.width = w;
     soft.height = h;
@@ -85,7 +85,7 @@ function drawHalftone(canvas: HTMLCanvasElement, source: HTMLCanvasElement, o: H
     sg.drawImage(source, 0, 0);
     const data = sg.getImageData(0, 0, w, h).data;
 
-    const k = 2; // canvas pixels per stage pixel
+    const k = 2; 
     canvas.width = w * k;
     canvas.height = h * k;
     const g = canvas.getContext("2d")!;
@@ -95,7 +95,7 @@ function drawHalftone(canvas: HTMLCanvasElement, source: HTMLCanvasElement, o: H
     g.beginPath();
 
     const a = (o.angle * Math.PI) / 180;
-    const ux = Math.cos(a), uy = Math.sin(a); // the screen's two axes
+    const ux = Math.cos(a), uy = Math.sin(a); 
     const vx = -uy, vy = ux;
     const reach = Math.ceil(Math.hypot(w, h) / o.pitch);
     const cx = w / 2, cy = h / 2;
@@ -125,7 +125,7 @@ export function setupSpecimen(root: HTMLElement, wanted: () => boolean) {
     const lens = comp?.querySelector<HTMLElement>(".sp-lens");
     if (!comp || !canvas || !lens) return { sync() {}, redraw() {} };
 
-    let drawn: string | null = null; // the switches the dots were last drawn with
+    let drawn: string | null = null; 
     const redraw = async () => {
         const flags = new Set((root.dataset.flags ?? "").split(" ").filter(Boolean));
         const key = ["nobox", "noface", "flip"].filter((f) => flags.has(f)).join();
@@ -136,7 +136,7 @@ export function setupSpecimen(root: HTMLElement, wanted: () => boolean) {
     };
     redraw();
 
-    // the viewfinder: follows the pointer; left alone it drifts slowly over the face
+    
     const home = { x: Number(lens.dataset.x), y: Number(lens.dataset.y) };
     const follow = setupFollow(
         root,
@@ -152,8 +152,8 @@ export function setupSpecimen(root: HTMLElement, wanted: () => boolean) {
     return { sync: follow.sync, redraw };
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// EXPLODED: the pointer tilts the 3D stack a little; left alone it sways.
+
+
 export function setupExploded(root: HTMLElement, wanted: () => boolean) {
     const comp = root.querySelector<HTMLElement>('.ag-comp[data-comp="exploded"]');
     if (!comp) return { sync() {}, redraw() {} };
@@ -172,10 +172,10 @@ export function setupExploded(root: HTMLElement, wanted: () => boolean) {
     return { sync: follow.sync, redraw() {} };
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// SCAN: the unit as a point cloud in 3D (brightness pushed into depth), turning slowly, with an orange scan plane
-// sweeping down through it: above the plane the angel is "uploaded", below it only a ghost. A counter and a bar
-// follow the sweep. The canvas covers the left part of the stage (data-w / data-h, stage px).
+
+
+
+
 type Pt = { x: number; y: number; z: number; v: number };
 
 export function setupScan(root: HTMLElement, wanted: () => boolean) {
@@ -188,7 +188,7 @@ export function setupScan(root: HTMLElement, wanted: () => boolean) {
 
     const W = Number(canvas.dataset.w);
     const H = Number(canvas.dataset.h);
-    const K = 1.5; // canvas pixels per stage pixel
+    const K = 1.5; 
     canvas.width = W * K;
     canvas.height = H * K;
     const g = canvas.getContext("2d")!;
@@ -215,7 +215,7 @@ export function setupScan(root: HTMLElement, wanted: () => boolean) {
                 if (data[p + 3] < 140) continue;
                 const v = (0.2126 * data[p] + 0.7152 * data[p + 1] + 0.0722 * data[p + 2]) / 255;
                 const xn = (x - cx) / cx;
-                // brightness becomes relief, on a body that curves away towards the wings
+                
                 const z = (v - 0.4) * 95 + Math.sqrt(Math.max(0, 1 - xn * xn)) * 150 - 70;
                 pts.push({ x: x - cx, y: y - cy, z, v });
             }
@@ -225,7 +225,7 @@ export function setupScan(root: HTMLElement, wanted: () => boolean) {
         if (!running) frame(performance.now(), true);
     };
 
-    // the pointer turns the cloud (eased); left alone it swings slowly
+    
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
     comp.addEventListener("pointermove", (e) => {
         const box = stage.getBoundingClientRect();
@@ -237,7 +237,7 @@ export function setupScan(root: HTMLElement, wanted: () => boolean) {
         look.ty = 0;
     });
 
-    const CYCLE = 7.5; // s: sweep 4.6, hold, fade
+    const CYCLE = 7.5; 
     const ink = "231,231,228";
     const shades = Array.from({ length: 8 }, (_, i) => {
         const v = Math.round(70 + (i / 7) * 185);
@@ -272,7 +272,7 @@ export function setupScan(root: HTMLElement, wanted: () => boolean) {
         g.setTransform(K, 0, 0, K, 0, 0);
         g.clearRect(0, 0, W, H);
 
-        // the floor: a grid under the cloud
+        
         g.strokeStyle = `rgba(${ink},0.09)`;
         g.lineWidth = 1;
         g.beginPath();
@@ -289,7 +289,7 @@ export function setupScan(root: HTMLElement, wanted: () => boolean) {
         }
         g.stroke();
 
-        // the points, bucketed by brightness so each shade is one fill style
+        
         for (const b of buckets) b.length = 0;
         const orange: number[] = [];
         const ghost: number[] = [];
@@ -319,7 +319,7 @@ export function setupScan(root: HTMLElement, wanted: () => boolean) {
             g.fill();
         });
 
-        // the scan plane, and the box around the cloud
+        
         const ac = getComputedStyle(comp).getPropertyValue("--ac").trim() || "#ff5a1f";
         const plane = [proj(-410, scanY, -230), proj(410, scanY, -230), proj(410, scanY, 230), proj(-410, scanY, 230)];
         g.globalAlpha = fade * (p < 1 ? 1 : 0.35);
@@ -384,9 +384,9 @@ export function setupScan(root: HTMLElement, wanted: () => boolean) {
     };
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// PASS: the card tilts towards the pointer (the light on its foil moves the other way); left alone, it sways like a
-// card on a lanyard.
+
+
+
 export function setupPass(root: HTMLElement, wanted: () => boolean) {
     const comp = root.querySelector<HTMLElement>('.ag-comp[data-comp="pass"]');
     if (!comp) return { sync() {}, redraw() {} };
@@ -409,10 +409,10 @@ export function setupPass(root: HTMLElement, wanted: () => boolean) {
     return { sync: follow.sync, redraw() {} };
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// RESOLVE: the unit loads like an interlaced image: 1-bit (ordered Bayer dither, paper on black) at big pixels that
-// get finer step by step, each step sweeping down the window. Plays as the composition shows and when the pointer
-// enters the window; ends on a fine dither.
+
+
+
+
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const STEPS = [48, 32, 24, 16, 12, 8, 6, 4, 3, 2];
 
@@ -424,7 +424,7 @@ export function setupResolve(root: HTMLElement, wanted: () => boolean) {
     if (!comp || !canvas || !readout) return { sync() {}, redraw() {} };
     const W = Number(canvas.dataset.w);
     const H = Number(canvas.dataset.h);
-    const unit = canvas.dataset.unit!.split(",").map(Number); // left, top, width of the unit inside the window
+    const unit = canvas.dataset.unit!.split(",").map(Number); 
     canvas.width = W;
     canvas.height = H;
     const g = canvas.getContext("2d")!;
@@ -433,7 +433,7 @@ export function setupResolve(root: HTMLElement, wanted: () => boolean) {
     const dither = (lum: Float32Array, P: number) => {
         const w = Math.ceil(W / P);
         const h = Math.ceil(H / P);
-        // average the light over each P x P cell
+        
         const sum = new Float32Array(w * h);
         const n = new Float32Array(w * h);
         for (let y = 0; y < H; y++) {
@@ -481,7 +481,7 @@ export function setupResolve(root: HTMLElement, wanted: () => boolean) {
         for (let i = 0; i < W * H; i++) {
             const p = i * 4;
             const l = ((0.2126 * data[p] + 0.7152 * data[p + 1] + 0.0722 * data[p + 2]) / 255) * (data[p + 3] / 255);
-            // the statue is a dark photo: lift it so the dither has something to say
+            
             lum[i] = Math.pow(Math.min(1, Math.max(0, (l - 0.04) / 0.62)), 0.75);
         }
         levels = STEPS.map((P) => dither(lum, P));
@@ -489,7 +489,7 @@ export function setupResolve(root: HTMLElement, wanted: () => boolean) {
         else show(STEPS.length - 1, 1);
     };
 
-    // step i drawn down to `f` (0-1) of the height over step i - 1
+    
     const show = (i: number, f: number) => {
         if (!levels.length) return;
         g.imageSmoothingEnabled = false;
@@ -519,9 +519,9 @@ export function setupResolve(root: HTMLElement, wanted: () => boolean) {
         cancelAnimationFrame(raf);
         playing = true;
         const t0 = performance.now();
-        const STEP = 260; // ms per step
+        const STEP = 260; 
         const tick = (now: number) => {
-            const t = Math.max(0, now - t0) / STEP; // rAF's timestamp can be a little older than t0
+            const t = Math.max(0, now - t0) / STEP; 
             const i = Math.min(STEPS.length - 1, Math.floor(t));
             const f = Math.min(1, t - i);
             show(i, i === STEPS.length - 1 && t >= STEPS.length ? 1 : f);
@@ -542,7 +542,7 @@ export function setupResolve(root: HTMLElement, wanted: () => boolean) {
             const now = wanted();
             if (root.dataset.comp !== "resolve") played = false;
             if (now && !on && !played) {
-                played = true; // once, until another composition has been shown (not again after scrolling away)
+                played = true; 
                 play();
             }
             if (!now) {

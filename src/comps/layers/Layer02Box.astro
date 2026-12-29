@@ -1,11 +1,11 @@
 ---
-// One translucent box of Layer 02 (see `boxes` in src/lib/layer02Layout.ts). Sized in percent of the stage, so it scales
-// with the artwork. The fill has its own opacity; the outline and the corner dots are not affected by it.
+
+
 import { STAGE, type Box } from "../../lib/layer02Layout";
 
 interface Props {
     box: Box;
-    // the big "window" laid over the figure (a different layer and a multiply blend; the data-part tells the animation)
+    
     window?: boolean;
 }
 

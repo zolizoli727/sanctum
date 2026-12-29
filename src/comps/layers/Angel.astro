@@ -8,10 +8,10 @@ import { COMPS, DEFAULT_COMP, DEFAULT_LOOK, parseLook } from "../../lib/angelCom
 import CustomContrast from "./angel/CustomContrast.astro";
 import Layer02 from "./Layer02.astro";
 
-// Layer 01 on the live home page: Contrast only. The composition lab (/?a= switcher, other angel comps, techwear HUD
-// experiments) is archived on /designs (src/comps/layers/AngelLab.astro). Enter moves the camera forward, then fades
-// in Welcome Traveler and the About slab on this same scene. Go back reverses that.
-// The hero stays on screen (setupContrastFly).
+
+
+
+
 const look = parseLook(DEFAULT_LOOK);
 const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
 ---
@@ -31,7 +31,6 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
                 <p class="ct-arrive-reflect" aria-hidden="true">Welcome Traveler</p>
             </div>
         </div>
-        {/* own layer: the title's difference blend stops a slab inside the same overlay from inverting the floor */}
         <div class="ct-arrive-slab is-live" hidden>
             <p class="ct-arrive-about" data-text="About">About</p>
             <i class="ct-arrive-shadow" aria-hidden="true"></i>
@@ -66,10 +65,9 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
                         <p class="ct-arrive-note">Film grain</p>
                         <div class="ct-grain-opt" role="radiogroup" aria-label="Film grain">
                             <button type="button" data-grain="off" aria-pressed="true">Off</button>
-                            <button type="button" data-grain="tiles" aria-pressed="false">Pre-rendered</button>
                             <button type="button" data-grain="live" aria-pressed="false">Live</button>
                         </div>
-                        <p class="ct-arrive-note ct-vn-foot">Pre-rendered swaps three still tiles. Live is the old animated noise filter.</p>
+                        <p class="ct-arrive-note ct-vn-foot">Live is the animated noise filter.</p>
                     </div>
                 </div>
                 <i class="ct-vn-rule" aria-hidden="true"></i>
@@ -88,7 +86,7 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
 </Page>
 
 <style>
-    /* the scene's name for screen readers; every word on screen is decoration */
+    
     .ag-title {
         position: absolute;
         width: 1px;
@@ -100,7 +98,7 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
 </style>
 
 <script>
-    // Welcome Traveler, fitted to the same band the old header used: 80% of a full-width line.
+    
     const fitHeader = () => {
         const line = document.querySelector<HTMLElement>(".ct-arrive-title");
         if (!line) return;
@@ -116,7 +114,7 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
         const reflect = document.querySelector<HTMLElement>(".ct-arrive-reflect");
         if (reflect) reflect.style.fontSize = line.style.fontSize;
 
-        // line-height is 1, so the baseline sits above the line box. Stand the baseline on the horizon.
+        
         ctx.font = `400 ${size}px Cinzel`;
         const metrics = ctx.measureText("WELCOME TRAVELER");
         const baseline = (size - (metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent)) / 2 + metrics.fontBoundingBoxAscent;
@@ -128,7 +126,7 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
         placeSlab();
     };
 
-    // Keep About below the mirrored title, and keep the box inside the window.
+    
     const placeSlab = () => {
         const live = document.querySelector<HTMLElement>(".ct-arrive-slab.is-live");
         const about = live?.querySelector<HTMLElement>(".ct-arrive-about");
@@ -186,7 +184,7 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
     document.querySelector(".ct-back")?.addEventListener("click", () => showPanel("about"));
 
     const GRAIN_KEY = "sanctum-grain";
-    const grainMode = (raw: string | null | undefined) => (raw === "live" || raw === "tiles" || raw === "off" ? raw : "off");
+    const grainMode = (raw: string | null | undefined) => (raw === "live" || raw === "off" ? raw : "off");
     const grainButtons = [...(slab?.querySelectorAll<HTMLButtonElement>(".ct-grain-opt [data-grain]") ?? [])];
     const syncGrain = () => {
         const mode = grainMode(document.documentElement.dataset.grain);
@@ -199,7 +197,7 @@ const ground = COMPS.find((c) => c.id === DEFAULT_COMP)!.ground;
             try {
                 localStorage.setItem(GRAIN_KEY, mode);
             } catch {
-                // storage unavailable: keep the choice for this visit
+                
             }
             syncGrain();
         });

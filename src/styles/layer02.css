@@ -1,7 +1,4 @@
-/* Layer 02 (the second page): the "Icarus" artwork, built from separate pieces instead of one flat image so that
-   parts of it can be animated. Markup: src/comps/layers/Layer02.astro. Positions: src/lib/layer02Layout.ts.
-   The pieces come from the Photoshop file (icarus wip.psd); the colour treatment is already baked into the flowers
-   and the figure, and the background gradient is plain CSS. */
+
 
 @font-face {
     font-family: "PirataOne-Regular";
@@ -19,24 +16,20 @@
     position: relative;
     min-height: 100dvh;
     overflow: hidden;
-    /* the drafting grid (global.css) over the sky gradient (--grad, set in Layer02.astro) */
+    
     background: var(--grid-dark), var(--grad, rgb(196, 201, 207));
-    container-type: inline-size; /* so "100cqw" below is this page's width, which excludes the scrollbar (100vw would not) */
+    container-type: inline-size; 
 
-    /* The width of the stage (the 16:9 canvas): the window's width, but never narrower than the height-fit width and
-       never more than 4% wider than it (so at most 4% of the artwork's height is cropped off the bottom, and the flower
-       bed sits almost exactly where it does in the Photoshop export). The stage, the frame and the corner texts all use
-       it, so they share one scale: "x canvas pixels" is `calc(var(--stage-w) * x / 2560)`. */
+    
     --stage-w: clamp(calc(100dvh * 16 / 9), 100cqw, calc(100dvh * 16 / 9 * 1.04));
-    --frame-gap: calc(var(--stage-w) * 49 / 2560); /* the frame's distance from the window edge: 49px on the canvas */
-    /* Width of the window onto the canvas that each corner text lives in (500 canvas pixels). On a narrow window it is
-       capped at 45% of the page width, so the two texts shrink instead of running into each other. */
+    --frame-gap: calc(var(--stage-w) * 49 / 2560); 
+    
     --corner-w: min(calc(var(--stage-w) * 500 / 2560), 45cqw);
-    /* the left corner holds the scene title, so its window is wider (820 canvas pixels), capped at 62% of the page */
+    
     --label-w: min(calc(var(--stage-w) * 820 / 2560), 62cqw);
 }
 
-/* the h1 is for search engines and screen readers; the visible text is drawn inside the artwork */
+
 .l02-title {
     position: absolute;
     width: 1px;
@@ -49,12 +42,7 @@
     border: 0;
 }
 
-/* The stage is the 16:9 canvas, `--stage-w` wide. In a window wider than 16:9 it is taller than the window by at most
-   4% and is pinned to the TOP, so at most a sliver of the flower bed at the bottom is cropped. In a window narrower than
-   16:9 it is as tall as the window and its sides are cropped. In a wide window (more than about 1.85:1) it stops growing
-   and the page's own background fills the sides (the flowers and the dark strip run out past the stage on both sides). The
-   black frame and the corner texts are NOT in the stage: they are pinned to the window's edges (see below), so they never
-   get cropped. The stage is a container, so the pieces inside size themselves in "cqw" and stay locked together. */
+
 .l02-stage,
 .l02-back {
     position: absolute;
@@ -66,7 +54,7 @@
     container-type: inline-size;
 }
 
-/* sky + rose under the frame; the stage (flowers, figure) over it */
+
 .l02-back { z-index: 1; }
 .l02-frame { z-index: 2; }
 .l02-stage { z-index: 3; }
@@ -85,11 +73,7 @@
     user-select: none;
 }
 
-/* The black frame. Its top, left and right are pinned to the window (its line is 3px on the original canvas, and it sits
-   49px in from the edges). Its bottom is tied to the artwork, not the window: it ends 49 canvas pixels above the bottom
-   of the stage, down among the flowers, so it is covered by them (and by the dark strip under them) like in the export,
-   and if the bottom of the stage is cropped the frame's bottom line goes with it. It sits above the rose and under the
-   flowers. */
+
 .l02-frame {
     position: absolute;
     top: var(--frame-gap);
@@ -100,8 +84,7 @@
     pointer-events: none;
 }
 
-/* The frame is eight half-edges. Each is as long as half a side and grows (script: scaleX / scaleY from 0) from the corner
-   toward the middle of the side, so the four lines draw themselves from the corners. */
+
 .l02-seg {
     position: absolute;
     background: #000;
@@ -132,8 +115,7 @@
 .l02-seg.right-t { top: 0; right: 0; transform-origin: 50% 0; }
 .l02-seg.right-b { bottom: 0; right: 0; transform-origin: 50% 100%; }
 
-/* a flower piece repeated mirrored beyond the artwork's left or right edge (the wrapper is flipped, the image inside is
-   animated like any other piece) */
+
 .l02-mirror {
     position: absolute;
     transform: scaleX(-1);
@@ -148,7 +130,7 @@
     user-select: none;
 }
 
-/* one shadow for the whole bunch of flowers, like the group's drop shadow in Photoshop */
+
 .l02-flowers {
     pointer-events: none;
     filter: drop-shadow(0.2477cqw 0.5313cqw 0.9766cqw rgba(0, 0, 0, 0.4));
@@ -158,7 +140,7 @@
     pointer-events: none;
 }
 
-/* the red and cyan copies behind the figure make the colour-split edge */
+
 .l02-split {
     opacity: 0.5;
 }
@@ -169,12 +151,12 @@
     background: #000;
 }
 
-/* ---- corner texts (SVG <text>, pinned to the window's top corners, at the same scale as the stage) ---- */
+
 
 .l02-corner {
     position: absolute;
     top: var(--frame-gap);
-    width: var(--corner-w); /* 500x160 canvas pixels, starting at the frame's corner */
+    width: var(--corner-w); 
     height: calc(var(--corner-w) * 160 / 500);
     overflow: visible;
     pointer-events: none;
@@ -200,7 +182,7 @@
     fill: #04060a;
 }
 
-/* ---- the boxes (SHELVED: not shown while SHOW_BOXES is false in layer02Layout.ts; see Layer02Box.astro) ---- */
+
 
 .l02-box {
     position: absolute;
@@ -212,7 +194,7 @@
     border: max(1px, var(--stroke)) solid rgba(8, 10, 22, 0.92);
 }
 
-/* the fill has its own opacity so the outline and the dots stay sharp */
+
 .l02-box-fill {
     position: absolute;
     inset: 0;
@@ -220,20 +202,20 @@
     opacity: var(--alpha);
 }
 
-/* a halftone of small white dots */
+
 .l02-box-fill.is-dotted,
 .l02-box-patch {
     background-image: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0.07cqw, transparent 0.1cqw);
     background-size: 0.6cqw 0.6cqw;
 }
 
-/* the same halftone in dark dots (the PSD uses black dots at very low opacity on one of the boxes) */
+
 .l02-box-fill.is-dotted-dark {
     background-image: radial-gradient(circle, rgba(5, 6, 12, 0.55) 0.07cqw, transparent 0.1cqw);
     background-size: 0.5cqw 0.5cqw;
 }
 
-/* a pale dotted strip inside a box */
+
 .l02-box-patch {
     position: absolute;
     top: 4%;
@@ -254,13 +236,12 @@
 .l02-box-dot.bl { bottom: -0.1cqw; left: -0.1cqw; }
 .l02-box-dot.br { bottom: -0.1cqw; right: -0.1cqw; }
 
-/* the window over the figure's torso: multiplied, so the engraving shows through, tinted lavender */
+
 .l02-box.is-window {
     mix-blend-mode: multiply;
 }
 
-/* ==== VARIANTS (experimental) ====================================================================================
-   Each piece is hidden until its word is in the page's data-v attribute (src/lib/layer02Variants.ts, e.g. ?v=grain). */
+
 
 .l02-v {
     display: none;
@@ -278,7 +259,7 @@
     display: block;
 }
 
-/* ---- grain: PNG tiles by default; live mode uses the old noise filter ---- */
+
 .l02-grain,
 .l02-place-grain {
     position: absolute;
@@ -286,8 +267,7 @@
     pointer-events: none;
 }
 
-/* archive grain stays on the page box; home Icarus overshoots like Sanctum's .ag-grain so the live flicker
-   cannot flash a viewport-sized rectangle at the window's edge */
+
 .l02-grain {
     inset: 0;
     opacity: 0.32;
@@ -316,7 +296,7 @@ html[data-grain="live"] .l02-grain {
     66% { background-position: 50px -60px; }
 }
 
-/* ---- the job boxes: a copy of the stage's box that is not a stacking context, so blends reach the page ---- */
+
 .l02-over {
     position: absolute;
     top: 0;
@@ -333,9 +313,7 @@ html[data-grain="live"] .l02-grain {
     box-sizing: border-box;
 }
 
-/* inverts whatever is behind it (the page included, since .l02-over is not a stacking context): the light paper turns
-   dark and the engraving's dark lines turn light. The half-turn of hue after the invert keeps the colours cold (a plain
-   invert, or a white box on "difference", turns the cool grays warm). */
+
 .l02-vfill.is-invert {
     -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
     backdrop-filter: invert(1) hue-rotate(180deg);
@@ -371,7 +349,7 @@ html[data-grain="live"] .l02-grain {
 .l02-vline .bl { bottom: calc(var(--dot) / -2); left: calc(var(--dot) / -2); }
 .l02-vline .br { bottom: calc(var(--dot) / -2); right: calc(var(--dot) / -2); }
 
-/* ---- slice: the figure and its colour copies lose the bands, and band-only copies of the figure are shifted ---- */
+
 .l02[data-v~="slice"] :is(.l02-figure, .l02-split) {
     -webkit-mask-image: var(--slice-hole);
     mask-image: var(--slice-hole);
@@ -380,12 +358,11 @@ html[data-grain="live"] .l02-grain {
 .l02-figure-slice {
     -webkit-mask-image: var(--band);
     mask-image: var(--band);
-    /* the fixed shift is in its `left`; --slip (canvas pixels, set by the scan pass) moves it a little further. A margin,
-       because GSAP owns the transform (sway) and writes `translate: none` inline. */
+    
     margin-left: calc(var(--slip, 0) * 100cqw / 2560);
 }
 
-/* ---- ticks: ruler marks just inside the frame's left and right lines, a long one every fifth ---- */
+
 .l02-ticks {
     position: absolute;
     top: 22%;
@@ -409,7 +386,7 @@ html[data-grain="live"] .l02-grain {
     background-position: right top, right top;
 }
 
-/* ---- big type: a giant word behind everything in the figure group ---- */
+
 .l02-bigtype text {
     font-family: "PirataOne-Regular", serif;
     fill: rgba(20, 28, 52, 0.08);
@@ -421,7 +398,7 @@ html[data-grain="live"] .l02-grain {
     stroke-width: 2;
 }
 
-/* ---- the dev-only switch panel ---- */
+
 .l02-variant-panel {
     position: fixed;
     right: 12px;
@@ -469,7 +446,7 @@ html[data-grain="live"] .l02-grain {
     display: none;
 }
 
-/* ==== VARIANTS, round 2 ==== */
+
 
 .l02[data-v~="invert-tall"] .l02-v-invert-tall,
 .l02[data-v~="invert-band"] .l02-v-invert-band,
@@ -485,7 +462,7 @@ html[data-grain="live"] .l02-grain {
     display: block;
 }
 
-/* the giant word, moved up behind the echoes, or turned on its side along the left */
+
 .l02[data-v~="bigtop"] .l02-bigtype text {
     transform: translateY(-640px);
 }
@@ -550,12 +527,12 @@ html[data-grain="live"] .l02-grain {
 .l02-focus.bl { border-bottom-width: var(--t); border-left-width: var(--t); }
 .l02-focus.br { border-bottom-width: var(--t); border-right-width: var(--t); }
 
-/* the echoes glow (a blurred halo of their own colour); during the fall the reveal's blur filter takes over */
+
 .l02[data-v~="bloom"] .l02-echo {
     filter: drop-shadow(0 0 0.8cqw rgba(120, 160, 255, 0.7)) drop-shadow(0 0 2.4cqw rgba(150, 180, 255, 0.4));
 }
 
-/* ==== VARIANTS, round 3 (dithering, orbit extras, labyrinth, constellations) ==== */
+
 
 .l02[data-v~="dither-sky"] .l02-v-dither-sky,
 .l02[data-v~="dither-halo"] .l02-v-dither-halo,
@@ -567,7 +544,7 @@ html[data-grain="live"] .l02-grain {
     display: block;
 }
 
-/* the dither canvases are tiny (one pixel per dither cell) and scaled up without smoothing, so the squares stay sharp */
+
 .l02-dither {
     width: 100%;
     height: 100%;
@@ -575,7 +552,7 @@ html[data-grain="live"] .l02-grain {
 }
 
 .l02-dither.is-smooth {
-    image-rendering: auto; /* the halftone canvas is drawn at half resolution, round dots look better smoothed */
+    image-rendering: auto; 
 }
 
 .l02-echo.is-dithered {
@@ -603,7 +580,7 @@ html[data-grain="live"] .l02-grain {
 }
 
 
-/* Home: Icarus opens over Sanctum after the eclipse flight. The drafting grid stays on /designs. */
+
 .l02-place {
     position: fixed;
     inset: 0;
@@ -619,7 +596,7 @@ html[data-grain="live"] .l02-grain {
     display: none;
 }
 
-/* laid out and decoded, but not shown until the horizon has finished dropping */
+
 .l02-place.is-preparing {
     visibility: hidden;
     pointer-events: none;
@@ -628,8 +605,8 @@ html[data-grain="live"] .l02-grain {
 .l02.is-sanctum {
     height: 100%;
     min-height: 100%;
-    background: transparent; /* the dropped contrast scene stays underneath */
-    container-type: size; /* same --fs as Sanctum's .ct-edge (window, not the 2560 canvas) */
+    background: transparent; 
+    container-type: size; 
     --fs: max(0.35, min(tan(atan2(100cqw, 1920px)), tan(atan2(100cqh, 1080px))));
 }
 
@@ -637,7 +614,7 @@ html[data-grain="live"] .l02-grain {
     display: block;
 }
 
-/* Sanctum's backdrop from the archive: two faint stars, a glow in the middle, and the sparkle-cornered frame */
+
 .l02-sanctum-bg {
     position: absolute;
     inset: 0;
@@ -684,7 +661,7 @@ html[data-grain="live"] .l02-grain {
     vector-effect: non-scaling-stroke;
 }
 
-/* same box as the original Icarus frame */
+
 .l02-sanctum-border {
     position: absolute;
     top: var(--frame-gap);
@@ -700,7 +677,7 @@ html[data-grain="live"] .l02-grain {
 }
 
 .l02.is-sanctum .l02-frame {
-    display: none; /* the Sanctum frame is the border on this place */
+    display: none; 
 }
 
 .l02.is-sanctum .l02-back {
@@ -708,10 +685,10 @@ html[data-grain="live"] .l02-grain {
 }
 
 .l02.is-sanctum .l02-sanctum-border {
-    /* same window box as .ct-edge, so the swap at Icarus does not jump */
+    
     inset: 0;
     height: auto;
-    z-index: 2; /* under the stage, so the flower bed covers the bottom of the frame */
+    z-index: 2; 
     --hi: #e9e9ee;
 }
 
@@ -720,12 +697,12 @@ html[data-grain="live"] .l02-grain {
     z-index: 3;
 }
 
-/* paper-and-grid drop shadow; on Sanctum the bed sits on black, so a cool rim instead */
+
 .l02.is-sanctum .l02-flowers {
     filter: drop-shadow(0 0 0.28cqw rgb(180 198 255 / 0.28)) drop-shadow(0 0 0.9cqw rgb(180 198 255 / 0.12));
 }
 
-/* archive echoes are solid blue cutouts for the light grid; on Sanctum they read as pale ghosts */
+
 .l02.is-sanctum .l02-echo {
     filter: grayscale(1) brightness(2.05) opacity(0.38);
 }
@@ -735,7 +712,7 @@ html[data-grain="live"] .l02-grain {
     filter: grayscale(1) brightness(1.35);
 }
 
-/* the bottom-right sparkle sits on the giant ICARUS; move it off the letter */
+
 .l02.is-sanctum .l02-sanctum-border .ct-edge-star.is-br {
     bottom: calc(var(--in) + 78px * var(--fs));
     right: calc(var(--in) + 118px * var(--fs));

@@ -1,11 +1,10 @@
-// The angel scene's switches, shared by the markup (src/comps/layers/Angel.astro, AngelLab.astro) and the script
-// (src/lib/angel.ts). Every id here is also a word for the archived lab URL: /designs?a=orbit,maguntia,lime picks a
-// composition, a headline font and an accent, so a combination can be bookmarked or sent. The live home page ignores ?a=.
+
+
+
 
 export type Ground = "light" | "dark";
 
-/** The two sets of compositions: the angel ones, and the techwear ones in the main page hero's style (paper, ink,
- *  hairlines, one orange; the angel optional). The panel and the overview show them apart. */
+
 export const SETS = [
     ["custom", "Custom"],
     ["angel", "Angel"],
@@ -13,8 +12,7 @@ export const SETS = [
 ] as const;
 export type SetId = (typeof SETS)[number][0];
 
-/** The compositions, in panel order. `ref` is the reference each one grew from (the idea images in
- *  Downloads/photoshop/layer temp, or the posters in .claude/design-refs). */
+
 export const COMPS = [
     { id: "727", name: "727", ref: "the user's own mix of the others", ground: "dark", set: "custom" },
     { id: "contrast", name: "Contrast", ref: "727's top half over the hero's bottom half", ground: "light", set: "custom" },
@@ -50,7 +48,7 @@ export const COMPS = [
 export type CompId = (typeof COMPS)[number]["id"];
 export const DEFAULT_COMP: CompId = "contrast";
 
-/** Headline fonts (the composition's display type, .ag-h; in Contrast, its small word "Contrast"). "native" keeps each composition's own choice. */
+
 export const TYPES = [
     ["native", "native (each composition's own)"],
     ["condens", "Condens · Pian45"],
@@ -79,8 +77,7 @@ export const TYPES = [
     ["dreamera", "Dreamera · Pian45"],
 ] as const;
 
-/** Contrast's "Download My Soul" line (contrast.css): blocky fonts, Pian45's unless marked. The first is the default.
- *  All but One Step draw lowercase as capitals, so only One Step changes with Contrast's letters switch. */
+
 export const LOWER = [
     ["low-hunting", "Hunting Fishing"],
     ["low-urban", "Urban Block"],
@@ -90,7 +87,7 @@ export const LOWER = [
     ["low-nexus", "Nexus"],
     ["low-createfuture", "Create Future · personal use"],
 ] as const;
-/** Accent colours (shown as swatches); "native" keeps each composition's own. */
+
 export const ACCENTS = [
     ["native", "conic-gradient(#000 0 25%, #fff 0 50%, #000 0 75%, #fff 0)"],
     ["mono", "#777"],
@@ -104,11 +101,7 @@ export const ACCENTS = [
     ["gold", "#d8b46a"],
 ] as const;
 
-/** Contrast's own switches (shown in the panel while Contrast is open; keys 1 to 4 step through them, shift goes
- *  back): the dark top half's decor (Sanctum's world: arches, light, orbits, radial geometry), the paper bottom half's
- *  (the techwear set's: hairlines, slabs, lenses, perspective) and the treatment of each line (CT_TXT, chosen for Upload
- *  and Download separately). The first of each is the default; the ids are URL words, so
- *  /designs?a=contrast,top-nave,bot-floor,up-tilt,down-chrome bookmarks a set (txt-tilt sets both lines). */
+
 export const CT_TOP = [
     ["top-plain", "plain (light + stars)"],
     ["top-arch", "arch (the angel's window)"],
@@ -139,7 +132,7 @@ export const CT_TXT = [
     ["txt-frost", "frosted glass"],
 ] as const;
 
-/** On/off switches. "grid" is the overview: every composition at once, click one to open it. */
+
 export const FLAGS = [
     ["grid", "overview (all at once)"],
     ["nobox", "no Difference box"],
@@ -155,18 +148,16 @@ export const FLAGS = [
     ["noblocks", "no floor rectangles (Contrast)"],
 ] as const;
 
-/** What the page opens with: the same words as in /designs?a=... (comp first, in the order the address bar writes them). */
+
 export const DEFAULT_LOOK = "contrast,graphite,low-createfuture,top-rapture,bot-floor,up-extrude,down-bloom,words,up-155,down-85,notext";
 
-/** The scene's switches. top / bot: Contrast's decor (CT_TOP, CT_BOT); txtUp / txtDown: the treatment of each of its
- *  lines (CT_TXT); words: its lines as Capitalised Words, not ALL CAPS; up / down: the font size of each of its lines in
- *  screen pixels (0: fitted to the window). */
+
 export type Look = { comp: CompId; type: string; accent: string; lower: string; flags: Set<string>; top: string; bot: string; txtUp: string; txtDown: string; words: boolean; up: number; down: number };
 
-/** A font size typed in the panel or the URL: whole pixels, 0 (fitted) when empty or not a size. */
+
 export const lineSize = (v: string) => Math.min(2000, Math.max(0, Math.round(Number(v)) || 0));
 
-/** Reads a look from its words. Whatever the words leave out is plain (the first of each list), not DEFAULT_LOOK's. */
+
 export function parseLook(words: string): Look {
     const has = (list: readonly (readonly [string, ...unknown[]])[], id: string) => list.some(([x]) => x === id);
     const look: Look = { comp: DEFAULT_COMP, type: "native", accent: "native", lower: LOWER[0][0], flags: new Set(), top: CT_TOP[0][0], bot: CT_BOT[0][0], txtUp: CT_TXT[0][0], txtDown: CT_TXT[0][0], words: false, up: 0, down: 0 };
@@ -181,7 +172,7 @@ export function parseLook(words: string): Look {
         else if (has(CT_TXT, word)) look.txtUp = look.txtDown = word;
         else if (word === "words") look.words = true;
         else {
-            // up-155: a line's size; up-tilt: a line's treatment
+            
             const [, line, value] = word.match(/^(up|down)-(\w+)$/) ?? [];
             if (/^\d+$/.test(value ?? "")) look[line as "up" | "down"] = lineSize(value);
             else if (has(CT_TXT, `txt-${value}`)) look[line === "up" ? "txtUp" : "txtDown"] = `txt-${value}`;

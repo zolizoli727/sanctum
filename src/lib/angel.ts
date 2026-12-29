@@ -1,9 +1,9 @@
-// The angel scene: which composition shows, the headline font, the accent and the on/off switches (one of them,
-// "grid", shows every composition at once), plus the bits of the compositions that need code (text fitted to a width;
-// things that follow the pointer in Lens, Reeded and Mirror). State lives as attributes on .ag (styles in angel.css).
-// The live home page (src/comps/layers/Angel.astro) is Contrast only: no lab switcher, and ?a= is ignored so a leftover
-// lab URL cannot change the first page. The archived lab on /designs (AngelLab.astro, data-lab) reads ?a=word,word
-// (or, without one, DEFAULT_LOOK in angelComps.ts). Layer 02 uses ?v= for its own switches; both can be on /designs.
+
+
+
+
+
+
 
 import { ACCENTS, COMPS, CT_BOT, CT_TOP, CT_TXT, DEFAULT_LOOK, LOWER, SETS, TYPES, FLAGS, lineSize, parseLook, type CompId, type Look } from "./angelComps";
 import { setupExploded, setupPass, setupResolve, setupScan, setupSpecimen } from "./angelTech";
@@ -28,8 +28,8 @@ export function setupAngel() {
 
     const active = () => comps.find((c) => c.dataset.comp === state.comp)!;
 
-    // ---- text fitted to its box: [data-fit] gets the font size at which its one child is exactly as wide as it.
-    // Measured in layout pixels (offsetWidth ignores the stage's scale), so it only changes with the font. ----
+    
+    
     const fit = (scope: HTMLElement) => {
         for (const el of scope.querySelectorAll<HTMLElement>("[data-fit]")) {
             const inner = el.firstElementChild as HTMLElement | null;
@@ -38,7 +38,7 @@ export function setupAngel() {
             const natural = inner.offsetWidth;
             if (natural > 0) el.style.fontSize = `${((100 * el.clientWidth) / natural).toFixed(2)}px`;
         }
-        // SVG lines keep their width when the headline font changes: they are stretched to data-keep
+        
         for (const text of scope.querySelectorAll<SVGTextElement>("text[data-keep]")) {
             if (state.type === "native") {
                 text.removeAttribute("textLength");
@@ -60,34 +60,34 @@ export function setupAngel() {
             panel?.sizes();
         });
     document.fonts.addEventListener("loadingdone", () => {
-        inks.clear(); // measured while a fallback font stood in (document.fonts.check can't tell: it says yes too early)
+        inks.clear(); 
         refit();
     });
     document.fonts.ready.then(refit);
-    // ...and again whenever a fitted box changes width: when its composition is shown (it was 0 wide while hidden)
-    // or when a stylesheet arrives late (Vite injects them in dev). Only the width matters, so fitting (which changes
-    // the height) can't loop.
+    
+    
+    
     const widths = new WeakMap<Element, number>();
     const resized = new ResizeObserver((entries) => {
         if (entries.some((e) => e.contentRect.width > 0 && e.contentRect.width !== widths.get(e.target))) refit();
         for (const e of entries) widths.set(e.target, e.contentRect.width);
     });
     for (const el of root.querySelectorAll("[data-fit]")) resized.observe(el);
-    // the window's edges in stage pixels (setView) change with its shape
+    
     addEventListener("resize", refit);
 
-    // ---- applying the state ----
+    
     const apply = () => {
         root.dataset.comp = state.comp;
         root.dataset.type = state.type;
         root.dataset.accent = state.accent;
-        // Contrast's "Download My Soul" font (contrast.css)
+        
         document.documentElement.dataset.lower = state.lower;
         root.dataset.flags = [...state.flags].join(" ");
-        // Contrast's decor: the groups of the chosen top and bottom show ([data-v], the ids a group belongs to); the lines' treatments are CSS switches
+        
         Object.assign(root.dataset, { ctTop: state.top, ctBot: state.bot, ctUp: state.txtUp, ctDown: state.txtDown });
         root.dataset.ctCase = state.words ? "words" : "caps";
-        // (the overview shrinks the compositions, so there the lines stay fitted)
+        
         for (const [sel, px] of [[".ct-up", state.up], [".ct-down, .ct-ghost", state.down]] as const)
             for (const el of root.querySelectorAll<HTMLElement>(sel)) {
                 if (px && !state.flags.has("grid")) el.dataset.px = String(px);
@@ -97,7 +97,7 @@ export function setupAngel() {
         const grid = state.flags.has("grid");
         for (const c of comps) c.hidden = !grid && c.dataset.comp !== state.comp;
         root.dataset.ground = active().dataset.ground ?? "dark";
-        // the strip below the scene (.page-seam in pages.css) starts from this composition's ground
+        
         document.documentElement.style.setProperty("--seam-from", getComputedStyle(active()).getPropertyValue("--bg").trim() || "#000");
         fit(shown());
         refit();
@@ -111,7 +111,7 @@ export function setupAngel() {
             state.lower === LOWER_IDS[0] ? "" : state.lower,
             state.top === CT.top[0] ? "" : state.top,
             state.bot === CT.bot[0] ? "" : state.bot,
-            // (both lines the same: one word)
+            
             ...(state.txtUp === state.txtDown
                 ? [state.txtUp === TXT_IDS[0] ? "" : state.txtUp]
                 : [state.txtUp === TXT_IDS[0] ? "" : state.txtUp.replace("txt", "up"), state.txtDown === TXT_IDS[0] ? "" : state.txtDown.replace("txt", "down")]),
@@ -125,20 +125,20 @@ export function setupAngel() {
             if (words.join(",") !== DEFAULT_LOOK) url.searchParams.set("a", words.join(","));
             else url.searchParams.delete("a");
         } else {
-            url.searchParams.delete("a"); // leftover lab URLs must not stick on the live first page
+            url.searchParams.delete("a"); 
         }
-        // keep the commas readable in the address bar (URLSearchParams writes them as %2C)
+        
         history.replaceState(history.state, "", url.toString().replace(/%2C/gi, ","));
         panel?.render();
     };
 
-    // ---- things that follow the pointer (and drift on their own when it's left alone) ----
+    
     const wanted = (id: CompId) => () => state.comp === id && inView && !state.flags.has("grid") && !state.flags.has("still");
-    // the techwear compositions drawn on canvases (src/lib/angelTech.ts) redraw when a switch changes the angel
+    
     const drawn = [setupSpecimen(root, wanted("specimen")), setupExploded(root, wanted("exploded")), setupScan(root, wanted("scan")), setupPass(root, wanted("pass")), setupResolve(root, wanted("resolve"))];
     const followers = [parallax(root, "727", wanted("727")), parallax(root, "contrast", () => wanted("contrast")() && !root.classList.contains("is-flying"), 0.5), lensFollower(root, wanted("lens")), reededFollower(root, wanted("reeded")), mirrorFollower(root, wanted("mirror")), ...drawn];
     const syncFollowers = () => followers.forEach((f) => f.sync());
-    // the fly holds the current parallax offset instead of dropping it, then lets the follow ease again
+    
     root.addEventListener("contrastfly", syncFollowers);
 
     let inView = false;
@@ -152,13 +152,13 @@ export function setupAngel() {
         },
         () => {
             inView = false;
-            root.classList.add("is-off"); // .is-in stays: the entrance plays once; everything pauses off screen
+            root.classList.add("is-off"); 
             syncFollowers();
         },
         0.3,
     );
 
-    // in the overview, a click on a composition opens it
+    
     root.addEventListener("click", (e) => {
         if (!state.flags.has("grid")) return;
         const comp = (e.target as HTMLElement).closest<HTMLElement>(".ag-comp");
@@ -174,7 +174,7 @@ export function setupAngel() {
 
     const panel = lab && import.meta.env.DEV ? setupPanel(root, state, available, apply) : null;
 
-    // ←/→ steps through the compositions (shift: through the headline fonts) while the scene is on screen
+    
     if (lab && import.meta.env.DEV) {
         window.addEventListener("keydown", (e) => {
             if (!inView || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -185,7 +185,7 @@ export function setupAngel() {
                 apply();
                 return;
             }
-            // Contrast: 1 to 4 step through its top, bottom and the two lines' type switches (shift: back)
+            
             const ct = ({ Digit1: "top", Digit2: "bot", Digit3: "txtUp", Digit4: "txtDown" } as const)[e.code as "Digit1"];
             if (ct && state.comp === "contrast") {
                 state[ct] = step(CT[ct], state[ct], e.shiftKey ? -1 : 1);
@@ -204,8 +204,8 @@ export function setupAngel() {
     setupContrastFly(root);
 }
 
-// The live hero's camera test. Depth is the floor's: a line m away sits 2400/m below the horizon. The camera
-// advances until it has passed the floor blocks and the title, then comes back. The frame stays where it is.
+
+
 export function setupContrastFly(root: HTMLElement) {
     const button = root.querySelector<HTMLButtonElement>(".ct-dive");
     const back = root.querySelector<HTMLButtonElement>(".ct-back");
@@ -260,7 +260,7 @@ export function setupContrastFly(root: HTMLElement) {
             el.style.transformBox = "view-box";
             el.style.transformOrigin = `${vx}px ${vy}px`;
         } else if (el.classList.contains("ct-frame")) {
-            // the sky frame is shifted into the bleed; its children are still in stage pixels
+            
             el.style.transformOrigin = `${vx}px ${vy}px`;
         } else {
             el.style.transformOrigin = `${vx - el.offsetLeft}px ${vy - el.offsetTop}px`;
@@ -312,14 +312,14 @@ export function setupContrastFly(root: HTMLElement) {
         syncArrival(cam);
     };
 
-    // Icarus: the eclipse retracts while the horizon drops over the techwear floor.
+    
     const DROP_MS = 2400;
     const eclipse = horizon ? [...horizon.querySelectorAll<HTMLElement>(".ct-sun, .ct-corona, .ct-sunrays")] : [];
     const flare = horizon?.querySelector<HTMLElement>(".ct-flare") ?? null;
     const constellation = horizon ? [...horizon.querySelectorAll<SVGElement>(".ct-dial, .ct-moon, circle")] : [];
     const meetStars = [...root.querySelectorAll<HTMLElement>(".ct-edge-star.is-l, .ct-edge-star.is-r")];
     const fadeOut = (el: HTMLElement | SVGElement, t: number) => el.style.setProperty("opacity", String(1 - t), "important");
-    // --cut is in the bleed halves. The visible floor ends at the window bottom, not at the bottom of the 2600px bleed.
+    
     const cutAt = (t: number) => {
         const k = Number(comp.dataset.k) || 1;
         const travel = comp.getBoundingClientRect().height / (2 * k) + 8;
@@ -455,7 +455,7 @@ export function setupContrastFly(root: HTMLElement) {
         }
     };
 
-    // Eclipse and traveler share the camera's arrival: both fade in and grow, and both finish when the camera stops.
+    
     const syncArrival = (cam: number) => {
         if (!horizon) return;
         let shown: number | null = null;
@@ -484,8 +484,8 @@ export function setupContrastFly(root: HTMLElement) {
 
     let arrivalShown = false;
 
-    // display:none skips layout and the slab's backdrop filter. The first reveal then stalls the fade.
-    // Paint those layers once, still invisible, so Enter only has to change opacity.
+    
+    
     const prepareArrival = () => {
         if (!arrive) return;
         arrive.hidden = false;
@@ -672,13 +672,13 @@ export function setupContrastFly(root: HTMLElement) {
         resetDrop();
     };
 
-    // 1600ms was the previous forward move; 30% slower is that duration divided by 0.7
+    
     const FLY_MS = 1600 / 0.7;
-    // Layer 02 starts fading in before the camera has fully stopped
+    
     const FADE_LEAD_MS = 500;
     let flying = false;
 
-    // Designs drops the horizon until the upper half has replaced the floor, then Icarus opens.
+    
     const icarus = root.querySelector<HTMLButtonElement>(".ct-icarus");
     const icarusPlace = document.querySelector<HTMLElement>("#layer-02.l02-place");
     let icarusOpen = false;
@@ -846,15 +846,15 @@ export function setupContrastFly(root: HTMLElement) {
     });
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// A stacked lockup (727's headline): three absolutely placed words, the first big and the other two stacked beside
-// it, sized so the stack is exactly as tall as the first word (top of its ink to its baseline; the "p" hangs below),
-// from data-x, its ink starting at data-y: either the whole line data-w wide, or data-h tall and stretched sideways
-// (--sx, on the element) to data-w. Measured from the glyphs' ink with
-// a canvas, so it holds for any headline font. Each word is one line with line-height 1, so its baseline sits half the
-// leading plus the font's ascent below its top.
-const GAP = 0.1; // between the stacked lines, as a share of their size
-const SPACE = 0.045; // between the word and the stack, as a share of the word's size
+
+
+
+
+
+
+
+const GAP = 0.1; 
+const SPACE = 0.045; 
 let measurer: CanvasRenderingContext2D | null = null;
 function fitLockup(g: HTMLElement) {
     const [big, top, bottom] = [...g.children] as HTMLElement[];
@@ -870,7 +870,7 @@ function fitLockup(g: HTMLElement) {
             w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
             a: m.actualBoundingBoxAscent,
             d: m.actualBoundingBoxDescent,
-            // where the baseline falls in a 100 px line box
+            
             base: (100 - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent,
         };
     };
@@ -880,19 +880,19 @@ function fitLockup(g: HTMLElement) {
     const x = Number(g.dataset.x);
     const y = Number(g.dataset.y);
     const W = Number(g.dataset.w);
-    // per 100 px of font: the stack's size relative to the big word
+    
     const r = B.a / (T.a + T.d + L.a + GAP * 100);
-    const natural = B.w + SPACE * 100 + r * Math.max(T.w, L.w); // the line's width per 100 px of the big word
-    // data-h: as tall as that (top of the ink to the baseline), then stretched sideways (--sx) to exactly data-w;
-    // otherwise sized to data-w
+    const natural = B.w + SPACE * 100 + r * Math.max(T.w, L.w); 
+    
+    
     const H = Number(g.dataset.h);
     const k1 = H > 0 ? H / B.a : W / natural;
     g.style.setProperty("--sx", H > 0 ? (W / (natural * k1)).toFixed(4) : "1");
-    g.style.transformOrigin = `${x}px 0`; // the stretch keeps the left edge where it is
+    g.style.transformOrigin = `${x}px 0`; 
     const k2 = r * k1;
     const base = y + B.a * k1;
     const sx = x + (B.w + SPACE * 100) * k1;
-    // k: font size / 100; (tx, ty): where the ink starts and where the baseline goes
+    
     const put = (t: HTMLElement, m: ReturnType<typeof ink>, k: number, tx: number, ty: number) => {
         t.style.fontSize = `${(100 * k).toFixed(2)}px`;
         t.style.left = `${(tx + m.l * k).toFixed(1)}px`;
@@ -903,9 +903,9 @@ function fitLockup(g: HTMLElement) {
     put(bottom, L, k2, sx, base);
 }
 
-// The window's edges in stage pixels: the stage keeps 16:9, so a wider or taller window shows more ground past its
-// sides. Set on the composition as --vx/--vy (the window's top-left), --vw/--vh, --hh (from the stage's middle to the
-// window's bottom) and --ts (--hh / 1080), and kept in the dataset for fitLine. Contrast lays its hero half out by them.
+
+
+
 function setView(comp: HTMLElement) {
     const stage = comp.querySelector<HTMLElement>(".ag-stage");
     if (!stage) return;
@@ -924,11 +924,11 @@ function setView(comp: HTMLElement) {
     comp.style.setProperty("--ts", (hh / 1080).toFixed(4));
 }
 
-// One line of type fitted by its ink (canvas metrics, so the side bearings don't count), standing on data-y
-// (data-anchor="base": its baseline) or hanging from it (data-anchor="top": the top of its ink), stretched data-sy
-// times taller from the baseline; data-dy moves it down (in screen px). data-ls: its letter spacing in em (as in its CSS). Its span is data-x0 to data-x1
-// on the stage, or, with data-l / data-r, that far in from the window's left and right edges (in screen px). Sized to
-// fill the span, times data-size, or at data-px (a font size in screen px); then set against data-align (left, the default, or right).
+
+
+
+
+
 function fitLine(el: HTMLElement) {
     const cs = getComputedStyle(el);
     measurer ??= document.createElement("canvas").getContext("2d");
@@ -950,16 +950,16 @@ function fitLine(el: HTMLElement) {
         x1 = Number(view.vx) + Number(view.vw) - Number(el.dataset.r ?? 0) / k;
     }
     const px = Number(el.dataset.px ?? 0);
-    // (a set size still never runs off a narrow window: at most the window's width, less the line's edge on both sides)
+    
     const widest = (Number(view?.vw ?? 1920) - (2 * Math.min(Number(el.dataset.l ?? 0), Number(el.dataset.r ?? 0))) / Number(view?.k ?? 1)) / w;
     const k = px && view?.k ? Math.min(px / Number(view.k) / 100, widest) : ((x1 - x0) / w) * Number(el.dataset.size ?? 1);
     const start = el.dataset.align === "right" ? x1 - w * k : x0;
     const sy = Number(el.dataset.sy ?? 1);
     const base = ((100 - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent) * k;
     const y = Number(el.dataset.y) + Number(el.dataset.dy ?? 0) / Number(view?.k ?? 1);
-    // the line pivots (its stretch, and any tilt or mirror an effect adds) on data-y: its baseline when it stands on
-    // it, the top of its ink when it hangs from it. --ink-t / --ink-b: the top of its ink and its baseline, down from
-    // the element's top (before the stretch), for effects that need them (masks, slices, mirrors).
+    
+    
+    
     const inkTop = base - m.actualBoundingBoxAscent * k;
     const pivot = el.dataset.anchor === "top" ? inkTop : base;
     el.style.fontSize = `${(100 * k).toFixed(2)}px`;
@@ -971,16 +971,16 @@ function fitLine(el: HTMLElement) {
     el.style.scale = `1 ${sy}`;
 }
 
-// Where a line's ink really is, in em: its left and right edges from where it starts, and the top and bottom of its
-// letters from the baseline. Read off the drawn pixels: canvas text metrics are rounded too coarsely for giant type (by
-// up to 8px at 500px). Top and bottom are the middle value over the letters, so one tall capital doesn't count; high and low are the outermost.
+
+
+
 type Ink = { left: number; right: number; top: number; bottom: number; high: number; low: number };
 const inks = new Map<string, Ink>();
 function inkOf(text: string, font: (px: number) => string): Ink | null {
     const key = `${font(0)}|${text}`;
     const known = inks.get(key);
     if (known) return known;
-    const S = 400; // drawn at this size
+    const S = 400; 
     const canvas = document.createElement("canvas");
     const g = canvas.getContext("2d", { willReadFrequently: true });
     if (!g) return null;
@@ -989,7 +989,7 @@ function inkOf(text: string, font: (px: number) => string): Ink | null {
     canvas.height = 3 * S;
     const edges = (t: string) => {
         g.clearRect(0, 0, canvas.width, canvas.height);
-        g.font = font(S); // (setting the canvas size resets it)
+        g.font = font(S); 
         g.fillText(t, S, 2 * S);
         const { data, width, height } = g.getImageData(0, 0, canvas.width, canvas.height);
         let [l, r, top, b] = [width, 0, height, 0];
@@ -1012,9 +1012,9 @@ function inkOf(text: string, font: (px: number) => string): Ink | null {
     return ink;
 }
 
-// One line of type centred on the stage point data-centre ("x,y"), data-w wide, both by its ink: a line through the
-// point cuts the letters exactly in half. Or hung from its top right corner, data-corner ("x,y"): its ink ends at x and
-// its tallest letter starts at y. With data-h it is at most that tall, so it keeps to its place in any font.
+
+
+
 function centreLine(el: HTMLElement) {
     const cs = getComputedStyle(el);
     const font = (px: number) => `${cs.fontStyle} ${cs.fontWeight} ${px}px ${cs.fontFamily}`;
@@ -1028,15 +1028,15 @@ function centreLine(el: HTMLElement) {
     const size = Math.min(Number(el.dataset.w) / (ink.right - ink.left), Number(el.dataset.h ?? Infinity) / (ink.low - ink.high));
     measurer.font = font(size);
     const m = measurer.measureText(text);
-    // the baseline, down from the element's top (line-height: 1)
+    
     const base = (size - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
     el.style.fontSize = `${size.toFixed(2)}px`;
     el.style.left = `${(x - (corner ? ink.right : (ink.left + ink.right) / 2) * size).toFixed(1)}px`;
     el.style.top = `${(y - base - (corner ? ink.high : (ink.top + ink.bottom) / 2) * size).toFixed(1)}px`;
 }
 
-// 727 and Contrast: the ground drifts a little against the pointer (--px / --py, -1 to 1; each layer multiplies them
-// by its own --k). strength scales the whole composition's drift. Left alone, it stays where it is.
+
+
 function parallax(root: HTMLElement, id: string, wanted: () => boolean, strength = 1) {
     const comp = root.querySelector<HTMLElement>(`.ag-comp[data-comp="${id}"]`);
     if (!comp) return { sync() {} };
@@ -1055,9 +1055,9 @@ function parallax(root: HTMLElement, id: string, wanted: () => boolean, strength
     );
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// Pointer followers (src/lib/follow.ts): something in a composition eases towards the pointer.
-// Lens: the magnifier (.ln-lens is moved by --lx / --ly; CSS does the magnifying). Wanders in a figure-eight.
+
+
+
 function lensFollower(root: HTMLElement, wanted: () => boolean) {
     const lensEl = root.querySelector<HTMLElement>(".ln-lens");
     if (!lensEl) return { sync() {} };
@@ -1075,14 +1075,14 @@ function lensFollower(root: HTMLElement, wanted: () => boolean) {
     );
 }
 
-// Reeded: the glass pane slides sideways under the pointer (centred on it), and drifts slowly across the face when
-// left alone. The filter's region and its flute map move with the pane, so the flutes travel with the glass.
+
+
 function reededFollower(root: HTMLElement, wanted: () => boolean) {
     const comp = root.querySelector<HTMLElement>('.ag-comp[data-comp="reeded"]');
     const filter = comp?.querySelector<SVGFilterElement>("#rd-flutes");
     const map = filter?.querySelector<SVGFEImageElement>("feImage");
     if (!comp || !filter || !map) return { sync() {} };
-    const half = 260; // half the pane's width
+    const half = 260; 
     return setupFollow(
         root,
         "reeded",
@@ -1098,8 +1098,8 @@ function reededFollower(root: HTMLElement, wanted: () => boolean) {
     );
 }
 
-// Mirror: the line between the positive and the negative half follows the pointer; left alone, it settles back on
-// the centre of the face.
+
+
 function mirrorFollower(root: HTMLElement, wanted: () => boolean) {
     const comp = root.querySelector<HTMLElement>('.ag-comp[data-comp="mirror"]');
     if (!comp) return { sync() {} };
@@ -1114,9 +1114,9 @@ function mirrorFollower(root: HTMLElement, wanted: () => boolean) {
     );
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// The dev panel (npm run dev only), bottom-left.
-// Contrast's own switches: its decor, the two lines' type, letters and sizes (only while Contrast is open)
+
+
+
 const ctRows = (state: Look) =>
     ([
         ["top", "contrast · top (Sanctum)", CT_TOP],
@@ -1145,7 +1145,7 @@ function setupPanel(root: HTMLElement, state: Look, available: string[], apply: 
     panel.className = "ag-panel";
     if (sessionStorage.getItem("ag-panel") === "open") panel.classList.add("is-open");
 
-    // an empty size field shows the size its line is fitted to
+    
     const sizes = () => {
         for (const input of panel.querySelectorAll<HTMLInputElement>("[data-px-for]")) {
             const line = root.querySelector<HTMLElement>(`.ct-${input.dataset.pxFor}`);
@@ -1155,7 +1155,7 @@ function setupPanel(root: HTMLElement, state: Look, available: string[], apply: 
     };
 
     const render = () => {
-        // typing a size: leave the field (and the caret in it) alone
+        
         if (document.activeElement instanceof HTMLElement && panel.contains(document.activeElement) && document.activeElement.matches("[data-px-for]")) return sizes();
         const open = panel.classList.contains("is-open");
         const meta = COMPS.find((c) => c.id === state.comp)!;
@@ -1207,14 +1207,14 @@ function setupPanel(root: HTMLElement, state: Look, available: string[], apply: 
         const t = e.target as HTMLInputElement;
         if (!t.matches("[data-px-for]")) return;
         const line = t.dataset.pxFor as "up" | "down";
-        // the arrows start an empty field at its minimum (they send no inputType, typing does): start from the fitted size
+        
         if (!state[line] && t.value === t.min && !(e as InputEvent).inputType) t.value = t.placeholder;
         state[line] = lineSize(t.value);
         apply();
     });
     panel.addEventListener("change", (e) => {
         const t = e.target as HTMLInputElement | HTMLSelectElement;
-        if (t.matches("[data-px-for]")) return; // already applied while typing
+        if (t.matches("[data-px-for]")) return; 
         if (t.matches("[data-type]")) state.type = t.value;
         else if (t.matches("[data-lower]")) state.lower = t.value;
         else if (t instanceof HTMLInputElement && t.dataset.flag) {
